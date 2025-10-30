@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.Pages.QRScannerPage"
+             Title="QRScannerPage">
+    <Grid x:Name="mainGrid">
+        <!-- Camera view will be added programmatically -->
+
+        <!-- Overlay -->
+        <AbsoluteLayout>
+            <!-- Targeting frame -->
+            <Frame x:Name="targetFrame"
+                   AbsoluteLayout.LayoutBounds="0.5,0.4,0.7,0.3"
+                   AbsoluteLayout.LayoutFlags="All"
+                   BackgroundColor="Transparent"
+                   BorderColor="White"
+                   CornerRadius="20"
+                   HasShadow="False">
+                <Label Text="Align QR code within frame"
+                       TextColor="White"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Frame>
+
+            <!-- Instructions -->
+            <Label Text="Point your camera at the QR code"
+                   TextColor="White"
+                   FontSize="16"
+                   HorizontalOptions="Center"
+                   AbsoluteLayout.LayoutBounds="0.5,0.75,-1,-1"
+                   AbsoluteLayout.LayoutFlags="PositionProportional"/>
+
+            <!-- Cancel button -->
+            <Button x:Name="cancelButton"
+                    Text="Cancel"
+                    Clicked="OnCancelClicked"
+                    BackgroundColor="#80000000"
+                    TextColor="White"
+                    AbsoluteLayout.LayoutBounds="0.5,0.9,-1,-1"
+                    AbsoluteLayout.LayoutFlags="PositionProportional"
+                    WidthRequest="120"/>
+        </AbsoluteLayout>
+
+        <!-- Status label -->
+        <Label x:Name="statusLabel"
+               Text="Ready to scan..."
+               TextColor="White"
+               BackgroundColor="#CC000000"
+               HorizontalOptions="Fill"
+               VerticalOptions="Start"
+               HorizontalTextAlignment="Center"
+               Margin="0,20"
+               IsVisible="False"/>
+    </Grid>
+</ContentPage>
