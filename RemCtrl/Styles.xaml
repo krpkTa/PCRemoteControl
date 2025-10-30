@@ -1,0 +1,140 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Colors -->
+    <!-- Modern Purple Theme -->
+    <Color x:Key="PrimaryBlue">#6D28D9</Color>
+    <Color x:Key="SecondaryPurple">#8B5CF6</Color>
+    <Color x:Key="AccentCyan">#0EA5E9</Color>
+    <Color x:Key="BackgroundLight">#FAF5FF</Color>
+    <Color x:Key="BackgroundLightSecondary">#F3E8FF</Color>
+    <Color x:Key="InputBackground">#FFFFFF</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="GrayLight">#A78BFA</Color>
+    <Color x:Key="GrayDivider">#DDD6FE</Color>
+    <Color x:Key="GrayText">#7E7E8F</Color>
+
+    <!-- Font Families -->
+    <x:String x:Key="FontBlack">sans-serif-black</x:String>
+    <x:String x:Key="FontMedium">sans-serif-medium</x:String>
+    <x:String x:Key="FontRegular">sans-serif-regular</x:String>
+
+    <!-- Frame Styles -->
+    <Style x:Key="HeaderFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="30,20" />
+        <Setter Property="HasShadow" Value="True" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="CardFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{StaticResource White}" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Padding" Value="25" />
+        <Setter Property="HasShadow" Value="True" />
+    </Style>
+
+    <Style x:Key="InfoFrame" TargetType="Frame">
+        <Setter Property="BackgroundColor" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Opacity" Value="0.9" />
+    </Style>
+
+    <!-- Label Styles -->
+    <Style x:Key="HeaderLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontBlack}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="FontAttributes" Value="Bold" />
+    </Style>
+
+    <Style x:Key="SectionTitleLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="18" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="TextColor" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="InfoLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <Style x:Key="DividerLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource GrayText}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Border Styles -->
+    <Style x:Key="InputBorder" TargetType="Border">
+        <Setter Property="Stroke" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="BackgroundColor" Value="{StaticResource InputBackground}" />
+        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style x:Key="PrimaryButtonBorder" TargetType="Border">
+        <Setter Property="StrokeShape" Value="RoundRectangle 25" />
+        <Setter Property="BackgroundColor" Value="{StaticResource SecondaryPurple}" />
+        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style x:Key="SecondaryButtonBorder" TargetType="Border">
+        <Setter Property="Stroke" Value="{StaticResource SecondaryPurple}" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 25" />
+        <Setter Property="StrokeThickness" Value="2" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="HeightRequest" Value="45" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <!-- Entry Style -->
+    <Style x:Key="PrimaryEntry" TargetType="Entry">
+        <Setter Property="PlaceholderColor" Value="{StaticResource GrayLight}" />
+        <Setter Property="TextColor" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="Margin" Value="10,0" />
+    </Style>
+
+    <!-- Button Styles -->
+    <Style x:Key="PrimaryButton" TargetType="Button">
+        <Setter Property="TextColor" Value="{StaticResource White}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontBlack}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="TextColor" Value="{StaticResource SecondaryPurple}" />
+        <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="HorizontalOptions" Value="Fill" />
+    </Style>
+
+    <!-- BoxView Style for Divider -->
+    <Style x:Key="DividerBoxView" TargetType="BoxView">
+        <Setter Property="Color" Value="{StaticResource GrayDivider}" />
+        <Setter Property="HeightRequest" Value="1" />
+        <Setter Property="WidthRequest" Value="60" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+    
+
+</ResourceDictionary>

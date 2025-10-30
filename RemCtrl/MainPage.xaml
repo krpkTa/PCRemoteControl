@@ -1,0 +1,92 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.MainPage"
+             Title="">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <Grid BackgroundColor="{StaticResource BackgroundLight}">
+        <!-- Фоновый градиент -->
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{StaticResource BackgroundLight}" Offset="0.0"/>
+                    <GradientStop Color="{StaticResource PrimaryBlue}" Offset="1.0"/>
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <ScrollView>
+            <VerticalStackLayout Spacing="30" Padding="40" VerticalOptions="Center">
+
+                <!-- Заголовок -->
+                <Frame Style="{StaticResource HeaderFrame}">
+                    <Label Text="ReCTRL" Style="{StaticResource HeaderLabel}"/>
+                </Frame>
+
+                <!-- IP Input Section -->
+                <Frame Style="{StaticResource CardFrame}" >
+                    <VerticalStackLayout Spacing="15">
+                        <Label Text="Enter IP of PC" Style="{StaticResource SectionTitleLabel}"/>
+
+                        <Border Style="{StaticResource InputBorder}">
+                            <Entry x:Name="ipEntry"
+                                Placeholder="192.168.1.100" 
+                                Style="{StaticResource PrimaryEntry}"/>
+                        </Border>
+
+                        <!-- Кнопка подключения -->
+                        <Border Style="{StaticResource PrimaryButtonBorder}">
+                            <Border.Shadow>
+                                <Shadow Brush="{StaticResource SecondaryPurple}" 
+                                        Offset="0,5" 
+                                        Radius="10" 
+                                        Opacity="0.3"/>
+                            </Border.Shadow>
+                            <Button x:Name="connectButton"
+                                Text="CONNECT" 
+                                Style="{StaticResource PrimaryButton}"
+                                />
+                        </Border>
+
+                        <!-- Разделитель -->
+                        <StackLayout Orientation="Horizontal" 
+                                   HorizontalOptions="Center" 
+                                   Spacing="10"
+                                   Margin="0,10">
+                            <BoxView Style="{StaticResource DividerBoxView}"/>
+                            <Label Text="OR" Style="{StaticResource DividerLabel}"/>
+                            <BoxView Style="{StaticResource DividerBoxView}"/>
+                        </StackLayout>
+
+                        <!-- QR кнопка -->
+                        <Border Style="{StaticResource SecondaryButtonBorder}">
+                            <Button Text="SCAN QR CODE"
+                                Style="{StaticResource SecondaryButton}"
+                                />
+                        </Border>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Информационная карточка -->
+                <Frame Style="{StaticResource InfoFrame}">
+                    <HorizontalStackLayout Spacing="15" VerticalOptions="Center">
+                        <Label Text="💡" FontSize="20" VerticalOptions="Center"/>
+                        <Label Text="Ensure your PC and phone are on the same network" 
+                               Style="{StaticResource InfoLabel}"
+                               MaxLines="2"/>
+                    </HorizontalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+
+</ContentPage>
