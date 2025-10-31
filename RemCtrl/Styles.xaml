@@ -15,6 +15,14 @@
     <Color x:Key="GrayDivider">#DDD6FE</Color>
     <Color x:Key="GrayText">#7E7E8F</Color>
 
+    <!-- Добавляем недостающие цвета -->
+    <Color x:Key="TextPrimary">#1F2937</Color>
+    <Color x:Key="TextSecondary">#7E7E8F</Color>
+    <Color x:Key="SuccessGreen">#10B981</Color>
+    <Color x:Key="SuccessLight">#ECFDF5</Color>
+    <Color x:Key="Gray100">#F3F4F6</Color>
+    <Color x:Key="Gray200">#E5E7EB</Color>
+
     <!-- Font Families -->
     <x:String x:Key="FontBlack">sans-serif-black</x:String>
     <x:String x:Key="FontMedium">sans-serif-medium</x:String>
@@ -59,9 +67,17 @@
         <Setter Property="HorizontalOptions" Value="Center" />
     </Style>
 
+    <!-- Добавляем PrimaryLabel -->
+    <Style x:Key="PrimaryLabel" TargetType="Label">
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
     <Style x:Key="InfoLabel" TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource White}" />
-        <Setter Property="FontSize" Value="12" />
+        <Setter Property="FontSize" Value="14" />
         <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
@@ -75,11 +91,10 @@
 
     <!-- Border Styles -->
     <Style x:Key="InputBorder" TargetType="Border">
-        <Setter Property="Stroke" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="Stroke" Value="{StaticResource Gray200}" />
         <Setter Property="StrokeShape" Value="RoundRectangle 10" />
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="BackgroundColor" Value="{StaticResource InputBackground}" />
-        <Setter Property="HeightRequest" Value="50" />
         <Setter Property="HorizontalOptions" Value="Fill" />
     </Style>
 
@@ -102,7 +117,7 @@
     <!-- Entry Style -->
     <Style x:Key="PrimaryEntry" TargetType="Entry">
         <Setter Property="PlaceholderColor" Value="{StaticResource GrayLight}" />
-        <Setter Property="TextColor" Value="{StaticResource PrimaryBlue}" />
+        <Setter Property="TextColor" Value="{StaticResource TextPrimary}" />
         <Setter Property="FontFamily" Value="{StaticResource FontRegular}" />
         <Setter Property="FontSize" Value="16" />
         <Setter Property="BackgroundColor" Value="Transparent" />
@@ -135,6 +150,5 @@
         <Setter Property="WidthRequest" Value="60" />
         <Setter Property="VerticalOptions" Value="Center" />
     </Style>
-    
 
 </ResourceDictionary>

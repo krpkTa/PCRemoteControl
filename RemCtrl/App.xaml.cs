@@ -1,11 +1,22 @@
-﻿namespace RemCtrl
+﻿using RemCtrl.Pages;
+
+namespace RemCtrl
 {
     public partial class App : Application
     {
         public App()
         {
             InitializeComponent();
-            MainPage = new NavigationPage(new MainPage());
+
+            if (DeviceInfo.Platform == DevicePlatform.WinUI ||
+                DeviceInfo.Platform == DevicePlatform.MacCatalyst)
+            {
+                MainPage = new NavigationPage(new DesktopStartPage());
+            }
+            else
+            {
+                MainPage = new NavigationPage(new MainPage());
+            }
         }
 
     }

@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.Pages.DesktopStartPage"
+             Title="NewPage1"
+             NavigationPage.HasNavigationBar="False">
+    
+        <ContentPage.Resources>
+            <ResourceDictionary>
+                <ResourceDictionary.MergedDictionaries>
+                    <ResourceDictionary Source="/Styles.xaml"/>
+                </ResourceDictionary.MergedDictionaries>
+            </ResourceDictionary>
+        </ContentPage.Resources>
+
+    <Grid BackgroundColor="{StaticResource BackgroundLight}">
+        <!-- Фоновый градиент -->
+        <BoxView>
+            <BoxView.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="{StaticResource BackgroundLight}" Offset="0.0"/>
+                    <GradientStop Color="{StaticResource PrimaryBlue}" Offset="1.0"/>
+                </LinearGradientBrush>
+            </BoxView.Background>
+        </BoxView>
+
+        <ScrollView>
+            <VerticalStackLayout Spacing="25" Padding="30" VerticalOptions="Center">
+
+                <!-- Заголовок -->
+                <Frame Style="{StaticResource HeaderFrame}" Margin="0,0,0,10">
+                    <Label Text="ReCTRL - Server" 
+                           Style="{StaticResource HeaderLabel}"
+                           HorizontalOptions="Center"/>
+                </Frame>
+
+                <!-- Основная карточка с QR кодом -->
+                <Frame Style="{StaticResource CardFrame}" 
+                       Padding="10"
+                       MaximumWidthRequest="500">
+                    <VerticalStackLayout Spacing="10">
+
+                        <!-- Заголовок секции -->
+                        <Label Text="Scan this QR code with your phone" 
+                               Style="{StaticResource SectionTitleLabel}"
+                               HorizontalOptions="Center"
+                               Margin="0,0,0,10"/>
+
+                        <!-- Контейнер для QR кода -->
+                        <Border Stroke="{StaticResource PrimaryBlue}"
+                                StrokeShape="RoundRectangle 15"
+                                StrokeThickness="2"
+                                BackgroundColor="White"
+                                Padding="20"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center">
+                            <Border.Shadow>
+                                <Shadow Brush="#40000000" Offset="0,8" Radius="15" Opacity="0.3"/>
+                            </Border.Shadow>
+
+                            <Grid WidthRequest="220" HeightRequest="220">
+                                <Image x:Name="qrCodeImage" 
+                                       Aspect="AspectFit"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"/>
+
+                                <!-- Fallback если QR не загрузился -->
+                                <Label x:Name="qrFallbackLabel" 
+                                       Text="QR Code" 
+                                       IsVisible="False"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       TextColor="{StaticResource TextSecondary}"
+                                       FontSize="12"/>
+                            </Grid>
+                        </Border>
+
+                        <!-- IP адрес -->
+                        <Frame BackgroundColor="{DynamicResource Gray100}" 
+                               Padding="15,12"
+                               HasShadow="False"
+                               CornerRadius="12">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Label Text="🌐" 
+                                       FontSize="16"
+                                       VerticalOptions="Center"
+                                       Grid.Column="0"/>
+
+                                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                                    <Label Text="Server IP Address" 
+                                           FontSize="11"
+                                           TextColor="{StaticResource TextSecondary}"/>
+                                    <Label x:Name="ipAddressLabel" 
+                                           Text="192.168.1.100" 
+                                           Style="{StaticResource PrimaryLabel}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"/>
+                                </VerticalStackLayout>
+
+                                <Button x:Name="refreshIpButton"
+                                        Text="Refresh"
+                                        
+                                        BackgroundColor="Transparent"
+                                        TextColor="{StaticResource PrimaryBlue}"
+                                        FontSize="12"
+                                        BorderWidth="0"
+                                        Padding="12,6"
+                                        Grid.Column="2"/>
+                            </Grid>
+                        </Frame>
+
+                        <!-- Статус сервера -->
+                        <Border BackgroundColor="{StaticResource SuccessGreen}" 
+                               Padding="16,12" 
+                               StrokeShape="RoundRectangle 10"
+                               HorizontalOptions="Fill">
+                            <HorizontalStackLayout Spacing="12" VerticalOptions="Center">
+                                <Label Text="🟢" FontSize="14" VerticalOptions="Center"/>
+                                <VerticalStackLayout Spacing="2">
+                                    <Label Text="Server is running" 
+                                           FontSize="12"
+                                           TextColor="White"
+                                           FontAttributes="Bold"/>
+                                    <Label x:Name="serverStatusLabel" 
+                                           Text="Ready for connections on port 8080" 
+                                           FontSize="11"
+                                           TextColor="#E8F5E8"/>
+                                </VerticalStackLayout>
+                            </HorizontalStackLayout>
+                        </Border>
+
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Информационная карточка -->
+                <Frame Style="{StaticResource InfoFrame}" Padding="10"
+                       MaximumWidthRequest="500">
+                    <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                        <Label Text="💡" FontSize="18" VerticalOptions="Center"/>
+                        <VerticalStackLayout Spacing="4">
+                            <Label Text="Connection Guide" 
+                                   Style="{StaticResource InfoLabel}"
+                                   FontAttributes="Bold"/>
+                            <Label Text="Ensure your PC and phone are on the same Wi-Fi network" 
+                                   Style="{StaticResource InfoLabel}"
+                                   FontSize="12"/>
+                        </VerticalStackLayout>
+                    </HorizontalStackLayout>
+                </Frame>
+
+                <!-- Секция подключенных клиентов (скрыта по умолчанию) -->
+                <Frame x:Name="clientsFrame" 
+                       Style="{StaticResource CardFrame}" 
+                       Padding="20"
+                       IsVisible="False">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Connected Devices" 
+                               Style="{StaticResource SectionTitleLabel}"
+                               FontSize="16"/>
+
+                        <CollectionView x:Name="clientsCollectionView"
+                                      HeightRequest="80">
+                            <CollectionView.EmptyView>
+                                <Label Text="No devices connected" 
+                                       Style="{StaticResource InfoLabel}"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       FontSize="12"/>
+                            </CollectionView.EmptyView>
+                        </CollectionView>
+                    </VerticalStackLayout>
+                </Frame>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>
