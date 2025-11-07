@@ -1,5 +1,6 @@
 ﻿using Microsoft.Maui.Controls;
 using RemCtrl.Pages;
+using RemCtrl.Service;
 
 namespace RemCtrl
 {
@@ -48,18 +49,14 @@ namespace RemCtrl
 
         private void ProcessQrResult(string qrResult)
         {
-            // Парсим результат QR-кода
             if (TryParseConnectionString(qrResult, out string ipAddress))
             {
-                // Устанавливаем IP в поле ввода
                 ipEntry.Text = ipAddress;
 
-                // Можно автоматически подключиться
-                // ConnectToComputer(ipAddress);
+                ConnectToComputer(ipAddress);
             }
             else
             {
-                // Если не удалось распарсить, используем как есть
                 ipEntry.Text = qrResult;
             }
         }
@@ -123,10 +120,17 @@ namespace RemCtrl
                 connectButton.IsEnabled = false;
                 connectButton.Text = "CONNECTING...";
 
-                // TODO: Ваша логика подключения к компьютеру
-                await Task.Delay(1000); // Заглушка
+                // Создаем тестовое подключение для проверки доступности сервера
+                bool isServerAvailable = await TestServerConnection(ipAddress);
 
-                // Переходим на экран управления
+                if (!isServerAvailable)
+                {
+                    await DisplayAlert("Connection Failed",
+                        $"Cannot connect to {ipAddress}. Make sure:\n\n• PC is running ReCTRL server\n• Devices are on same network\n• Firewall allows connections on port 8080", "OK");
+                    return;
+                }
+
+                // Переходим на страницу управления
                 //await Navigation.PushAsync(new ControlPage(ipAddress));
             }
             catch (Exception ex)
@@ -138,6 +142,31 @@ namespace RemCtrl
             {
                 connectButton.IsEnabled = true;
                 connectButton.Text = "CONNECT";
+                info.Text = "Connect";
+            }
+        }
+
+        private async Task<bool> TestServerConnection(string ipAddress)
+        {
+            try
+            {
+                using var client = new System.Net.Sockets.TcpClient();
+                var connectTask = client.ConnectAsync(ipAddress, 8080);
+                var timeoutTask = Task.Delay(3000); // 3 секунды таймаут
+
+                var completedTask = await Task.WhenAny(connectTask, timeoutTask);
+
+                if (completedTask == timeoutTask)
+                {
+                    return false; // Таймаут
+                }
+
+                await connectTask; // Проверяем исключения
+                return client.Connected;
+            }
+            catch
+            {
+                return false;
             }
         }
 

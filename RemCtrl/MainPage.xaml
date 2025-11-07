@@ -81,7 +81,8 @@
                 <Frame Style="{StaticResource InfoFrame}">
                     <HorizontalStackLayout Spacing="15" VerticalOptions="Center">
                         <Label Text="💡" FontSize="20" VerticalOptions="Center"/>
-                        <Label Text="Ensure your PC and phone are on the same network" 
+                        <Label x:Name="info"
+                            Text="Ensure your PC and phone are on the same network" 
                                Style="{StaticResource InfoLabel}"
                                MaxLines="2"/>
                     </HorizontalStackLayout>

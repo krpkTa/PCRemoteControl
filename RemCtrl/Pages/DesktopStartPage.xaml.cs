@@ -1,4 +1,4 @@
-namespace RemCtrl.Pages;
+Ôªønamespace RemCtrl.Pages;
 using Microsoft.Maui.Controls;
 using RemCtrl.Service;
 using System;
@@ -9,7 +9,14 @@ public partial class DesktopStartPage : ContentPage
 	public DesktopStartPage()
 	{
 		InitializeComponent();
-		GenerateQrCode();
+
+        Server.StatusChanged += OnServerStatusChanged;
+        Server.ClientConnected += OnClientConnected;
+        Server.ClientDisconnected += OnClientDisconnected;
+        Server.CommandReceived += OnCommandReceived;
+
+        GenerateQrCode();
+        StartServer();
 	}
 
     private void GenerateQrCode()
@@ -19,15 +26,12 @@ public partial class DesktopStartPage : ContentPage
             string ipAddress = NetworkService.GetLocalIPAdress();
             ipAddressLabel.Text = ipAddress;
 
-            // √ÂÌÂËÛÂÏ QR-ÍÓ‰ Ò ÔÓÏÓ˘¸˛ QRCoder
             using (var qrGenerator = new QRCodeGenerator())
             using (var qrCodeData = qrGenerator.CreateQrCode(ipAddress, QRCodeGenerator.ECCLevel.Q))
             using (var qrCode = new PngByteQRCode(qrCodeData))
             {
-                // œÓÎÛ˜‡ÂÏ QR-ÍÓ‰ Í‡Í Ï‡ÒÒË‚ ·‡ÈÚÓ‚ PNG
                 byte[] qrCodeBytes = qrCode.GetGraphic(20);
 
-                //  ÓÌ‚ÂÚËÛÂÏ ‚ ImageSource
                 qrCodeImage.Source = ImageSource.FromStream(() => new MemoryStream(qrCodeBytes));
             }
 
@@ -43,11 +47,65 @@ public partial class DesktopStartPage : ContentPage
             DisplayAlert("Error", $"Could not generate QR code: {ex.Message}", "OK");
         }
     }
+    private void OnServerStatusChanged(string status)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            serverStatusLabel.Text = status;
+            
+        });
+    }
+
+    private void OnClientConnected(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            serverStatusLabel.Text = "üì± Phone connected!";
+            clientsFrame.IsVisible = true;
+            
+        });
+    }
+
+    private void OnClientDisconnected(string message)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            serverStatusLabel.Text = "Waiting for connection...";
+            clientsFrame.IsVisible = false;
+            
+        });
+    }
+
+    private void OnCommandReceived(string command)
+    {
+        MainThread.BeginInvokeOnMainThread(() =>
+        {
+            
+        });
+    }
+
+    private async void StartServer()
+    {
+        _ = Task.Run(async () => await Server.StartServer());
+    }
 
     private void OnRefreshIpClicked(object sender, EventArgs e)
     {
         refreshIpButton.RotateTo(360, 500, Easing.SpringOut);
         refreshIpButton.Rotation = 0;
         GenerateQrCode();
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        // –û—Å—Ç–∞–Ω–∞–≤–ª–∏–≤–∞–µ–º —Å–µ—Ä–≤–µ—Ä –ø—Ä–∏ –∑–∞–∫—Ä—ã—Ç–∏–∏ —Å—Ç—Ä–∞–Ω–∏—Ü—ã
+        Server.StopServer();
+
+        // –û—Ç–ø–∏—Å—ã–≤–∞–µ–º—Å—è –æ—Ç —Å–æ–±—ã—Ç–∏–π
+        Server.StatusChanged -= OnServerStatusChanged;
+        Server.ClientConnected -= OnClientConnected;
+        Server.ClientDisconnected -= OnClientDisconnected;
+        Server.CommandReceived -= OnCommandReceived;
     }
 }
