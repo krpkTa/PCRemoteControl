@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Diagnostics;
+using System.Net;
 using System.Net.Sockets;
 using System.Text;
 
@@ -9,8 +10,12 @@ namespace RemCtrl.Service
         private static TcpListener _listener;
         private static TcpClient _connectedClient;
         private static NetworkStream _stream;
-        private static bool _isRunnung;
+        private static bool _isRunning;
         private const int PORT = 8080;
+
+        private static ScreenCaptureService _screenCapture;
+        private static CancellationTokenSource _screenCaptureCancellation;
+        private static bool _isScreenSharing = false;
 
         public static event Action<string> StatusChanged;
         public static event Action<string> CommandReceived;
@@ -21,86 +26,342 @@ namespace RemCtrl.Service
         {
             try
             {
+                Debug.WriteLine($"[SERVER] Initializing server on port {PORT}...");
+
                 _listener = new TcpListener(IPAddress.Any, PORT);
                 _listener.Start();
-                _isRunnung = true;
+                _isRunning = true;
 
-                var listenerTask = Task.Run(ListenForClient);
-                await Task.WhenAny(listenerTask);
+                _screenCapture = new ScreenCaptureService();
+                _screenCaptureCancellation = new CancellationTokenSource();
+
+
+                Debug.WriteLine($"[SERVER] ✓ Server successfully started on port {PORT}");
+                Debug.WriteLine($"[SERVER] Local IP addresses:");
+
+                // Показываем все локальные IP адреса для удобства подключения
+                var host = Dns.GetHostEntry(Dns.GetHostName());
+                foreach (var ip in host.AddressList)
+                {
+                    if (ip.AddressFamily == AddressFamily.InterNetwork)
+                    {
+                        Debug.WriteLine($"[SERVER]   - {ip}");
+                    }
+                }
+
+                // Запускаем прослушивание клиентов
+                Debug.WriteLine($"[SERVER] Starting to listen for client connections...");
+                _ = Task.Run(ListenForClients);
             }
             catch (Exception ex)
             {
-            }
-            finally
-            {
-                StopServer();
+                Debug.WriteLine($"[SERVER] ✗ Failed to start server: {ex.Message}");
+                Debug.WriteLine($"[SERVER] Stack trace: {ex.StackTrace}");
+
             }
         }
 
         public static void StopServer()
         {
-            _isRunnung = false;
+            Debug.WriteLine($"[SERVER] Stopping server...");
+            _isRunning = false;
+            _screenCaptureCancellation?.Cancel();
             _stream?.Close();
             _connectedClient?.Close();
             _listener?.Stop();
-            Console.WriteLine("\nСервер остановлен");
+            Debug.WriteLine($"[SERVER] ✓ Server stopped");
         }
 
-        static async Task ListenForClient()
+        static async Task ListenForClients()
         {
-            while (_isRunnung)
+            Debug.WriteLine($"[LISTENER] Listener thread started");
+
+            while (_isRunning)
             {
                 try
                 {
+                    Debug.WriteLine($"[LISTENER] Waiting for client connection on port {PORT}...");
+
                     _connectedClient = await _listener.AcceptTcpClientAsync();
                     _stream = _connectedClient.GetStream();
 
-                    await SendMessageToClient("Server_Ready");
+                    var clientEndPoint = _connectedClient.Client.RemoteEndPoint as IPEndPoint;
+                    Debug.WriteLine($"[LISTENER] ✓ New client connected from {clientEndPoint?.Address}:{clientEndPoint?.Port}");
 
-                    await ListenForCommands();
+                    // Отправляем подтверждение подключения
+                    Debug.WriteLine($"[LISTENER] Sending SERVER_READY to client...");
+                    await SendMessageToClient("SERVER_READY");
+
+                    // Запускаем прослушивание команд от этого клиента
+                    Debug.WriteLine($"[LISTENER] Starting command listener for client...");
+                    _ = Task.Run(ListenForCommands);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Error during connection");
+                    Debug.WriteLine($"[LISTENER] ✗ Connection error: {ex.Message}");
+                    if (ex.InnerException != null)
+                    {
+                        Debug.WriteLine($"[LISTENER] Inner exception: {ex.InnerException.Message}");
+                    }
                     await Task.Delay(2000);
                 }
             }
+
+            Debug.WriteLine($"[LISTENER] Listener thread stopped");
         }
 
         static async Task ListenForCommands()
         {
             byte[] buffer = new byte[1024];
+            Debug.WriteLine($"[COMMAND LISTENER] Command listener started");
 
             try
             {
-                while(_connectedClient?.Connected == true)
+                while (_connectedClient?.Connected == true && _isRunning)
                 {
-                    int bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length);
-                    if (bytesRead == 0) break;
+                    try
+                    {
+                        Debug.WriteLine($"[COMMAND LISTENER] Waiting for command data...");
+                        int bytesRead = await _stream.ReadAsync(buffer, 0, buffer.Length);
 
-                    string command = Encoding.UTF8.GetString(buffer, 0, bytesRead);
-                    Console.WriteLine($"Получена команда: {command}");
+                        if (bytesRead == 0)
+                        {
+                            Debug.WriteLine($"[COMMAND LISTENER] Client disconnected (0 bytes read)");
+                            break;
+                        }
 
-                    bool success = ExecuteCommand(command);
+                        string command = Encoding.UTF8.GetString(buffer, 0, bytesRead);
+                        Debug.WriteLine($"[COMMAND LISTENER] ✓ Received {bytesRead} bytes: '{command}'");
 
-                    string response = success ? $"COMMAND_OK:{command}" : $"COMMAND_ERROR:{command}";
 
-                    await SendMessageToClient(response);
+                        // Обрабатываем команду
+                        Debug.WriteLine($"[COMMAND LISTENER] Executing command...");
+                        await ExecuteCommand(command);
+                    }
+                    catch (IOException ioEx)
+                    {
+                        Debug.WriteLine($"[COMMAND LISTENER] ✗ IO Error reading command: {ioEx.Message}");
+                        break;
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        Debug.WriteLine($"[COMMAND LISTENER] Stream was disposed, stopping listener");
+                        break;
+                    }
                 }
             }
-            catch(Exception ex)
-               { Console.WriteLine($"Error in command reading: {ex.Message}"); }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[COMMAND LISTENER] ✗ Command processing error: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[COMMAND LISTENER] Inner exception: {ex.InnerException.Message}");
+                }
+            }
             finally
             {
-                Console.WriteLine("Smartphone disconnected");
-                _stream?.Close();
-                _connectedClient?.Close();
+                Debug.WriteLine($"[COMMAND LISTENER] Cleaning up command listener...");
+                StopScreenSharing();
+
+                try
+                {
+                    _stream?.Close();
+                    _connectedClient?.Close();
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"[COMMAND LISTENER] Error during cleanup: {ex.Message}");
+                }
+
+                _connectedClient = null;
+                _stream = null;
+                Debug.WriteLine($"[COMMAND LISTENER] Command listener stopped");
             }
         }
 
-        private static bool ExecuteCommand(string command)
+        private static async Task ExecuteCommand(string command)
         {
-            throw new NotImplementedException();
+            // Очищаем команду от лишних пробелов и символов
+            string cleanCommand = command.Trim().ToUpper();
+            Debug.WriteLine($"[COMMAND EXECUTOR] Processing command: '{cleanCommand}' (original: '{command}')");
+
+            try
+            {
+                switch (cleanCommand)
+                {
+                    case "GET_SCREEN":
+                        Debug.WriteLine($"[COMMAND EXECUTOR] Executing GET_SCREEN command");
+                        await CaptureAndSendScreen();
+                        break;
+
+                    case "START_SCREEN_SHARE":
+                        Debug.WriteLine($"[COMMAND EXECUTOR] Executing START_SCREEN_SHARE command");
+                        StartScreenSharing();
+                        await SendMessageToClient("SCREEN_SHARE_STARTED");
+                        Debug.WriteLine($"[COMMAND EXECUTOR] ✓ Screen share started and client notified");
+                        break;
+
+                    case "STOP_SCREEN_SHARE":
+                        Debug.WriteLine($"[COMMAND EXECUTOR] Executing STOP_SCREEN_SHARE command");
+                        StopScreenSharing();
+                        await SendMessageToClient("SCREEN_SHARE_STOPPED");
+                        Debug.WriteLine($"[COMMAND EXECUTOR] ✓ Screen share stopped and client notified");
+                        break;
+
+                    case "PING":
+                        Debug.WriteLine($"[COMMAND EXECUTOR] Executing PING command");
+                        await SendMessageToClient("PONG");
+                        Debug.WriteLine($"[COMMAND EXECUTOR] ✓ PONG sent to client");
+                        break;
+
+                    default:
+                        Debug.WriteLine($"[COMMAND EXECUTOR] ✗ Unknown command: '{cleanCommand}'");
+                        await SendMessageToClient($"UNKNOWN_COMMAND:{cleanCommand}");
+                        break;
+                }
+
+                Debug.WriteLine($"[COMMAND EXECUTOR] ✓ Command '{cleanCommand}' executed successfully");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[COMMAND EXECUTOR] ✗ Error executing command '{cleanCommand}': {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Debug.WriteLine($"[COMMAND EXECUTOR] Inner exception: {ex.InnerException.Message}");
+                }
+                await SendMessageToClient($"COMMAND_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task CaptureAndSendScreen()
+        {
+            Debug.WriteLine($"[SCREEN CAPTURE] Starting screen capture...");
+
+            try
+            {
+                var screenData = _screenCapture.CaptureScreen();
+                if (screenData != null && screenData.Length > 0)
+                {
+                    Debug.WriteLine($"[SCREEN CAPTURE] ✓ Screen captured: {screenData.Length} bytes");
+                    await SendScreenData(screenData);
+                    await SendMessageToClient("SCREEN_SENT");
+                    Debug.WriteLine($"[SCREEN CAPTURE] ✓ Screen data sent to client");
+                }
+                else
+                {
+                    Debug.WriteLine($"[SCREEN CAPTURE] ✗ Screen capture returned null or empty data");
+                    await SendMessageToClient("SCREEN_CAPTURE_FAILED");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SCREEN CAPTURE] ✗ Screen capture error: {ex.Message}");
+                await SendMessageToClient($"SCREEN_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async void StartScreenSharing()
+        {
+            if (_isScreenSharing) return;
+
+            _isScreenSharing = true;
+            _screenCaptureCancellation = new CancellationTokenSource();
+
+            _ = Task.Run(async () =>
+            {
+                const int targetFps = 25; // Увеличиваем FPS
+                const int frameDelay = 1000 / targetFps;
+                var stopwatch = new Stopwatch();
+                int frameCount = 0;
+
+                Debug.WriteLine($"[SCREEN SHARE] Starting screen sharing at {targetFps} FPS");
+
+                while (_isScreenSharing &&
+                       !_screenCaptureCancellation.Token.IsCancellationRequested &&
+                       _connectedClient?.Connected == true)
+                {
+                    stopwatch.Restart();
+                    frameCount++;
+
+                    try
+                    {
+                        var screenData = _screenCapture.CaptureScreen();
+                        if (screenData != null && screenData.Length > 0)
+                        {
+                            // Отправляем без ожидания подтверждения для уменьшения задержки
+                            _ = SendScreenData(screenData);
+
+                            if (frameCount % 30 == 0)
+                                Debug.WriteLine($"[SCREEN SHARE] Frame #{frameCount} sent: {screenData.Length} bytes");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine($"[SCREEN SHARE] Error: {ex.Message}");
+                        break;
+                    }
+
+                    // Точное регулирование FPS
+                    var elapsed = stopwatch.ElapsedMilliseconds;
+                    if (elapsed < frameDelay)
+                    {
+                        await Task.Delay((int)(frameDelay - elapsed));
+                    }
+                }
+
+                _isScreenSharing = false;
+                Debug.WriteLine($"[SCREEN SHARE] Screen sharing stopped after {frameCount} frames");
+            }, _screenCaptureCancellation.Token);
+        }
+
+        private static async Task<bool> SendScreenData(byte[] screenData)
+        {
+            if (_stream?.CanWrite != true || _connectedClient?.Connected != true)
+            {
+                Debug.WriteLine($"[SCREEN DATA] Cannot send screen data: stream not available or client disconnected");
+                return false;
+            }
+
+            try
+            {
+                // Создаем общий буфер
+                byte[] dataSize = BitConverter.GetBytes(screenData.Length);
+                byte[] buffer = new byte[dataSize.Length + screenData.Length];
+
+                Buffer.BlockCopy(dataSize, 0, buffer, 0, dataSize.Length);
+                Buffer.BlockCopy(screenData, 0, buffer, dataSize.Length, screenData.Length);
+
+                // Отправляем все сразу с таймаутом
+                var writeTask = _stream.WriteAsync(buffer, 0, buffer.Length, _screenCaptureCancellation.Token);
+                var timeoutTask = Task.Delay(5000); // 5 секунд таймаут
+
+                var completedTask = await Task.WhenAny(writeTask, timeoutTask);
+
+                if (completedTask == timeoutTask)
+                {
+                    Debug.WriteLine($"[SCREEN DATA] ✗ Send timeout after 5 seconds");
+                    return false;
+                }
+
+                await writeTask; // Проверяем исключения
+                await _stream.FlushAsync();
+
+                Debug.WriteLine($"[SCREEN DATA] ✓ Sent screen data: {screenData.Length} bytes");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SCREEN DATA] ✗ Failed to send screen data: {ex.Message}");
+                return false;
+            }
+        }
+
+        private static void StopScreenSharing()
+        {
+            Debug.WriteLine($"[SCREEN SHARE] Stopping screen sharing...");
+            _isScreenSharing = false;
+            _screenCaptureCancellation?.Cancel();
+            Debug.WriteLine($"[SCREEN SHARE] ✓ Screen sharing stopped");
         }
 
         static async Task SendMessageToClient(string message)
@@ -109,13 +370,20 @@ namespace RemCtrl.Service
             {
                 try
                 {
+                    Debug.WriteLine($"[MESSAGE TO CLIENT] Sending: '{message}'");
                     byte[] data = Encoding.UTF8.GetBytes(message);
                     await _stream.WriteAsync(data, 0, data.Length);
+                    await _stream.FlushAsync();
+                    Debug.WriteLine($"[MESSAGE TO CLIENT] ✓ Message sent: '{message}'");
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine($"Ошибка отправки: {ex.Message}");
+                    Debug.WriteLine($"[MESSAGE TO CLIENT] ✗ Failed to send message '{message}': {ex.Message}");
                 }
+            }
+            else
+            {
+                Debug.WriteLine($"[MESSAGE TO CLIENT] ✗ Cannot send message '{message}': client not connected");
             }
         }
     }

@@ -60,6 +60,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="FFImageLoading.Maui" Version="1.3.2" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="9.0.120" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.8" />
 		<PackageReference Include="QRCoder" Version="1.7.0" />
@@ -73,10 +74,16 @@
 	  <Compile Update="Pages\DesktopStartPage.xaml.cs">
 	    <DependentUpon>DesktopStartPage.xaml</DependentUpon>
 	  </Compile>
+	  <Compile Update="Pages\ControlPage.xaml.cs">
+	    <DependentUpon>ControlPage.xaml</DependentUpon>
+	  </Compile>
 	</ItemGroup>
 
 	<ItemGroup>
 	  <MauiXaml Update="Pages\DesktopStartPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
+	  <MauiXaml Update="Pages\ControlPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
 	  <MauiXaml Update="Pages\QRScannerPage.xaml">

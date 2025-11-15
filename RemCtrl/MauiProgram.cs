@@ -1,5 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using ZXing.Net.Maui.Controls;
+using FFImageLoading.Maui;
 
 namespace RemCtrl
 {
@@ -11,6 +12,7 @@ namespace RemCtrl
             builder
                 .UseMauiApp<App>()
                 .UseBarcodeReader()
+                .UseFFImageLoading()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");

@@ -1,8 +1,9 @@
 ﻿namespace RemCtrl.Pages;
 using Microsoft.Maui.Controls;
+using QRCoder;
 using RemCtrl.Service;
 using System;
-using QRCoder;
+using System.Diagnostics;
 
 public partial class DesktopStartPage : ContentPage
 {
@@ -86,7 +87,22 @@ public partial class DesktopStartPage : ContentPage
 
     private async void StartServer()
     {
-        _ = Task.Run(async () => await Server.StartServer());
+        try
+        {
+            
+            // Запускаем сервер в фоновом потоке
+            await Task.Run(() =>
+            {
+                Server.StartServer();
+            });
+
+            Debug.WriteLine("Server started successfully");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Error", $"Failed to start server: {ex.Message}", "OK");
+          
+        }
     }
 
     private void OnRefreshIpClicked(object sender, EventArgs e)

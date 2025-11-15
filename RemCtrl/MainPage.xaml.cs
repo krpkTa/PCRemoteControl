@@ -130,8 +130,18 @@ namespace RemCtrl
                     return;
                 }
 
+                // Устанавливаем реальное подключение через Client сервис
+                bool connectionSuccess = await Client.ConnectToServer(ipAddress); // Предполагаемый метод подключения
+
+                if (!connectionSuccess)
+                {
+                    await DisplayAlert("Connection Failed",
+                        $"Failed to establish connection with {ipAddress}", "OK");
+                    return;
+                }
+
                 // Переходим на страницу управления
-                //await Navigation.PushAsync(new ControlPage(ipAddress));
+                await Navigation.PushAsync(new ControlPage());
             }
             catch (Exception ex)
             {
