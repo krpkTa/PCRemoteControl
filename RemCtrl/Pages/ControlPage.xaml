@@ -3,13 +3,25 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:ffimageloading="clr-namespace:FFImageLoading.Maui;assembly=FFImageLoading.Maui"
              x:Class="RemCtrl.Pages.ControlPage"
-             Title="Remote Control">
+             Title="Remote Control"
+             NavigationPage.HasNavigationBar="False">
 
     <ContentPage.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/Styles.xaml"/>
             </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="AudioControlButton" TargetType="Button">
+                <Setter Property="BackgroundColor" Value="{StaticResource SecondaryPurple}" />
+                <Setter Property="TextColor" Value="{StaticResource White}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="FontFamily" Value="{StaticResource FontMedium}" />
+                <Setter Property="HeightRequest" Value="35" />
+                <Setter Property="WidthRequest" Value="90" />
+                <Setter Property="CornerRadius" Value="15" />
+            </Style>
+            
         </ResourceDictionary>
     </ContentPage.Resources>
 
@@ -59,12 +71,15 @@
                    CacheType="Memory"
                    BitmapOptimizations="True"
                    LoadingPlaceholder="loading.png"
-                   ErrorPlaceholder="error.png">
+                   ErrorPlaceholder="error.png"
+                                        Rotation="90"
+                                        Scale="1.6">
                 <ffimageloading:CachedImage.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnImageTapped"
-                                          NumberOfTapsRequired="1"/>
+                              NumberOfTapsRequired="1"/>
                     <TapGestureRecognizer Tapped="OnImageDoubleTapped"
-                                          NumberOfTapsRequired="2"/>
+                              NumberOfTapsRequired="2"/>
+                    <PanGestureRecognizer PanUpdated="OnImagePanned"/>
                 </ffimageloading:CachedImage.GestureRecognizers>
             </ffimageloading:CachedImage>
 
@@ -111,16 +126,48 @@
                     Grid.Column="2"/>
         </Grid>
 
-        <!-- Info panel -->
-        <StackLayout Orientation="Horizontal"
-                     Padding="10"
-                     BackgroundColor="#20000000"
-                     Grid.Row="3"
-                     HorizontalOptions="Center">
+        <!-- Audio controls scroll bar -->
+        <ScrollView Orientation="Horizontal"
+                   Grid.Row="3"
+                   Padding="10"
+                   BackgroundColor="{StaticResource BackgroundLightSecondary}">
+            <StackLayout Orientation="Horizontal" 
+                        Spacing="15"
+                        VerticalOptions="Center">
 
-            <Label Text="Tap: Left Click • Double Tap: Right Click"
-                   FontSize="12"
-                   TextColor="Gray"/>
-        </StackLayout>
+                <!-- Sound On/Off -->
+                <Button x:Name="SoundToggleButton"
+                       Text="🔇Mute"
+                       Clicked="OnSoundToggleClicked"
+                       Style="{StaticResource AudioControlButton}"/>
+
+                <!-- Next Audio -->
+                <Button x:Name="NextAudioButton"
+                       Text="⏭️ Next"
+                       Clicked="OnNextAudioClicked"
+                       Style="{StaticResource AudioControlButton}"/>
+
+                <!-- Volume Up -->
+                <Button x:Name="VolumeUpButton"
+                       Text="🔊 +"
+                       Clicked="OnVolumeUpClicked"
+                       Style="{StaticResource AudioControlButton}"
+                       WidthRequest="60"/>
+
+                <!-- Volume Down -->
+                <Button x:Name="VolumeDownButton"
+                       Text="🔉 -"
+                       Clicked="OnVolumeDownClicked"
+                       Style="{StaticResource AudioControlButton}"
+                       WidthRequest="60"/>
+
+                <!-- Additional audio controls can be added here -->
+                <Button x:Name="PlayPauseButton"
+                       Text="⏸️ Pause"
+                       Clicked="OnPlayPauseClicked"
+                       Style="{StaticResource AudioControlButton}"/>
+
+            </StackLayout>
+        </ScrollView>
     </Grid>
 </ContentPage>

@@ -181,13 +181,26 @@ namespace RemCtrl.Service
 
         private static async Task ExecuteCommand(string command)
         {
-            // Очищаем команду от лишних пробелов и символов
-            string cleanCommand = command.Trim().ToUpper();
-            Debug.WriteLine($"[COMMAND EXECUTOR] Processing command: '{cleanCommand}' (original: '{command}')");
+            string cleanCommand = command.Trim();
+            Debug.WriteLine($"[COMMAND EXECUTOR] Processing command: '{cleanCommand}'");
 
             try
             {
-                switch (cleanCommand)
+                // Проверяем команды без приведения к верхнему регистру
+                if (cleanCommand.StartsWith("MOUSE_", StringComparison.OrdinalIgnoreCase))
+                {
+                    await ExecuteMouseCommand(command);
+                    return;
+                }
+
+                if (cleanCommand.StartsWith("AUDIO_", StringComparison.OrdinalIgnoreCase))
+                {
+                    await ExecuteAudioCommand(command);
+                    return;
+                }
+
+                // Для остальных команд используем верхний регистр
+                switch (cleanCommand.ToUpper())
                 {
                     case "GET_SCREEN":
                         Debug.WriteLine($"[COMMAND EXECUTOR] Executing GET_SCREEN command");
@@ -219,17 +232,191 @@ namespace RemCtrl.Service
                         await SendMessageToClient($"UNKNOWN_COMMAND:{cleanCommand}");
                         break;
                 }
-
-                Debug.WriteLine($"[COMMAND EXECUTOR] ✓ Command '{cleanCommand}' executed successfully");
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"[COMMAND EXECUTOR] ✗ Error executing command '{cleanCommand}': {ex.Message}");
-                if (ex.InnerException != null)
-                {
-                    Debug.WriteLine($"[COMMAND EXECUTOR] Inner exception: {ex.InnerException.Message}");
-                }
                 await SendMessageToClient($"COMMAND_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task ExecuteAudioCommand(string command)
+        {
+            try
+            {
+                var parts = command.Split(':');
+                if (parts.Length < 1) return;
+
+                var audioCommand = parts[0]; // Не приводим к верхнему регистру
+                var parameter = parts.Length > 1 ? parts[1] : null;
+
+                Debug.WriteLine($"[AUDIO] Executing audio command: {audioCommand} with parameter: {parameter}");
+
+                // Используем StringComparison.OrdinalIgnoreCase для сравнения
+                if (audioCommand.Equals("AUDIO_SOUND_TOGGLE", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (bool.TryParse(parameter, out bool soundState))
+                    {
+                        AudioController.SetSoundState(soundState);
+                        await SendMessageToClient($"AUDIO_SOUND_TOGGLED:{soundState}");
+                    }
+                }
+                else if (audioCommand.Equals("AUDIO_NEXT", StringComparison.OrdinalIgnoreCase))
+                {
+                    AudioController.PlayNext();
+                    await SendMessageToClient("AUDIO_NEXT_EXECUTED");
+                }
+                else if (audioCommand.Equals("AUDIO_VOLUME_SET", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (int.TryParse(parameter, out int volume))
+                    {
+                        AudioController.SetVolume(volume);
+                        await SendMessageToClient($"AUDIO_VOLUME_SET:{volume}");
+                    }
+                }
+                else if (audioCommand.Equals("AUDIO_VOLUME_UP", StringComparison.OrdinalIgnoreCase))
+                {
+                    AudioController.VolumeUp();
+                    var newVolumeUp = AudioController.GetCurrentVolume();
+                    await SendMessageToClient($"AUDIO_VOLUME_CHANGED:{newVolumeUp}");
+                }
+                else if (audioCommand.Equals("AUDIO_VOLUME_DOWN", StringComparison.OrdinalIgnoreCase))
+                {
+                    AudioController.VolumeDown();
+                    var newVolumeDown = AudioController.GetCurrentVolume();
+                    await SendMessageToClient($"AUDIO_VOLUME_CHANGED:{newVolumeDown}");
+                }
+                else if (audioCommand.Equals("AUDIO_PLAY_PAUSE", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (bool.TryParse(parameter, out bool playState))
+                    {
+                        AudioController.SetPlayState(playState);
+                        await SendMessageToClient($"AUDIO_PLAY_STATE:{playState}");
+                    }
+                }
+                else if (audioCommand.Equals("AUDIO_MUTE_TOGGLE", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (bool.TryParse(parameter, out bool muteState))
+                    {
+                        AudioController.SetMuteState(muteState);
+                        await SendMessageToClient($"AUDIO_MUTE_STATE:{muteState}");
+                    }
+                }
+                else
+                {
+                    Debug.WriteLine($"[AUDIO] Unknown audio command: {audioCommand}");
+                    await SendMessageToClient($"UNKNOWN_AUDIO_COMMAND:{audioCommand}");
+                }
+
+                Debug.WriteLine($"[AUDIO] ✓ Audio command executed: {command}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[AUDIO] ✗ Error executing audio command '{command}': {ex.Message}");
+                await SendMessageToClient($"AUDIO_COMMAND_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task ExecuteMouseCommand(string command)
+        {
+            try
+            {
+                var parts = command.Split(':');
+                if (parts.Length < 1) return;
+
+                var mouseCommand = parts[0].ToUpper();
+
+                int screenWidth = ScreenInfo.GetScreenWidth();
+                int screenHeight = ScreenInfo.GetScreenHeight();
+
+                switch (mouseCommand)
+                {
+                    case "MOUSE_CLICK":
+                        if (parts.Length >= 4)
+                        {
+                            var button = parts[1].ToUpper();
+                            if (float.TryParse(parts[2], out float relX) && float.TryParse(parts[3], out float relY))
+                            {
+                                int absoluteX = (int)(relX * screenWidth);
+                                int absoluteY = (int)(relY * screenHeight);
+
+                                var mouseButton = button == "RIGHT" ?
+                                    MouseController.MouseButton.Right :
+                                    MouseController.MouseButton.Left;
+
+                                MouseController.MouseClick(mouseButton, absoluteX, absoluteY);
+                                await SendMessageToClient($"MOUSE_CLICK_EXECUTED:{button}:{absoluteX}:{absoluteY}");
+                            }
+                        }
+                        break;
+
+                    case "MOUSE_DOUBLE_CLICK":
+                        if (parts.Length >= 4)
+                        {
+                            var button = parts[1].ToUpper();
+                            if (float.TryParse(parts[2], out float relX) && float.TryParse(parts[3], out float relY))
+                            {
+                                int absoluteX = (int)(relX * screenWidth);
+                                int absoluteY = (int)(relY * screenHeight);
+
+                                var mouseButton = button == "RIGHT" ?
+                                    MouseController.MouseButton.Right :
+                                    MouseController.MouseButton.Left;
+
+                                MouseController.MouseDoubleClick(mouseButton, absoluteX, absoluteY);
+                                await SendMessageToClient($"MOUSE_DOUBLE_CLICK_EXECUTED:{button}:{absoluteX}:{absoluteY}");
+                            }
+                        }
+                        break;
+
+                    case "MOUSE_MOVE":
+                        if (parts.Length >= 3)
+                        {
+                            if (float.TryParse(parts[1], out float relX) && float.TryParse(parts[2], out float relY))
+                            {
+                                int absoluteX = (int)(relX * screenWidth);
+                                int absoluteY = (int)(relY * screenHeight);
+
+                                MouseController.SetCursorPosition(absoluteX, absoluteY);
+                                await SendMessageToClient($"MOUSE_MOVED:{absoluteX}:{absoluteY}");
+                            }
+                        }
+                        break;
+
+                    case "MOUSE_SCROLL":
+                        if (parts.Length >= 2)
+                        {
+                            if (int.TryParse(parts[1], out int delta))
+                            {
+                                var currentPos = MouseController.GetCursorPosition();
+                                MouseController.MouseWheel(delta, currentPos.X, currentPos.Y);
+                                await SendMessageToClient($"MOUSE_SCROLLED:{delta}");
+                            }
+                        }
+                        break;
+                    case "MOUSE_MOVE_RELATIVE":
+                        if (parts.Length >= 3)
+                        {
+                            if (int.TryParse(parts[1], out int deltaX) && int.TryParse(parts[2], out int deltaY))
+                            {
+                                MouseController.MouseMoveRelative(deltaX, deltaY);
+                                await SendMessageToClient($"MOUSE_MOVED_RELATIVE:{deltaX}:{deltaY}");
+                            }
+                        }
+                        break;
+
+                    default:
+                        Debug.WriteLine($"[MOUSE] Unknown mouse command: {mouseCommand}");
+                        await SendMessageToClient($"UNKNOWN_MOUSE_COMMAND:{mouseCommand}");
+                        break;
+                }
+
+                Debug.WriteLine($"[MOUSE] ✓ Executed command: {command}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MOUSE] ✗ Error executing mouse command '{command}': {ex.Message}");
+                await SendMessageToClient($"MOUSE_COMMAND_ERROR:{ex.Message}");
             }
         }
 

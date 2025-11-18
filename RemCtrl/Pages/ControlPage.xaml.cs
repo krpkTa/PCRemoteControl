@@ -1,8 +1,8 @@
+using FFImageLoading; // Добавьте эту директиву
+using FFImageLoading.Maui;
 using RemCtrl.Service;
 using System.Diagnostics;
 using System.Timers;
-using FFImageLoading.Maui;
-using FFImageLoading; // Добавьте эту директиву
 
 namespace RemCtrl.Pages
 {
@@ -16,13 +16,45 @@ namespace RemCtrl.Pages
         private bool _isImageUpdating = false;
         private DateTime _lastFrameTime = DateTime.MinValue;
         private const int MIN_FRAME_INTERVAL_MS = 50;
+        private Point _lastPanPosition;
+        private bool _isPanning = false;
+        private AudioControlsManager _audioManager;
 
         public ControlPage()
         {
             InitializeComponent();
             InitializeFpsTimer();
+            InitializeAudioControls();
             UpdateConnectionStatus();
             ConfigureFFImageLoading();
+        }
+
+        private void InitializeAudioControls()
+        {
+            _audioManager = new AudioControlsManager(
+       SoundToggleButton,
+       NextAudioButton,
+       VolumeUpButton,
+       VolumeDownButton,
+       PlayPauseButton
+   );
+
+            // Подписываемся на события клиента для получения ответов от сервера
+            Client.MessageReceived += OnClientMessageReceived;
+        }
+        private void OnClientMessageReceived(string message)
+        {
+            MainThread.BeginInvokeOnMainThread(() =>
+            {
+                // Обрабатываем аудио-ответы от сервера
+                if (message.StartsWith("AUDIO_"))
+                {
+                    _audioManager?.HandleServerResponse(message);
+                }
+
+                // Также можно добавить обработку других сообщений если нужно
+                Debug.WriteLine($"Audio response: {message}");
+            });
         }
 
         private void ConfigureFFImageLoading()
@@ -69,6 +101,8 @@ namespace RemCtrl.Pages
             StopScreenSharing();
             _fpsTimer?.Stop();
             ClearImageResources();
+            Client.MessageReceived -= OnClientMessageReceived;
+            _audioManager?.Dispose();
         }
 
         private void SubscribeToEvents()
@@ -375,7 +409,17 @@ namespace RemCtrl.Pages
 
         private async void OnDisconnectButtonClicked(object sender, EventArgs e)
         {
-            await StopScreenSharing();
+            try
+            {
+                await StopScreenSharing();
+                Client.Disconnect();
+                await Navigation.PopAsync();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Disconnect error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to disconnect: {ex.Message}", "OK");
+            }
         }
 
         private async void OnImageTapped(object sender, TappedEventArgs e)
@@ -389,10 +433,16 @@ namespace RemCtrl.Pages
 
                 if (tapPosition.HasValue)
                 {
-                    var x = tapPosition.Value.X / image.Width;
-                    var y = tapPosition.Value.Y / image.Height;
+                    // Преобразуем координаты касания в относительные координаты (0-1)
+                    var relX = (float)(tapPosition.Value.X / image.Width);
+                    var relY = (float)(tapPosition.Value.Y / image.Height);
 
-                    await Client.SendCommand($"MOUSE_CLICK:LEFT:{x:F2}:{y:F2}");
+                    // Ограничиваем координаты диапазоном 0-1
+                    relX = Math.Max(0, Math.Min(1, relX));
+                    relY = Math.Max(0, Math.Min(1, relY));
+
+                    await Client.SendCommand($"MOUSE_CLICK:LEFT:{relX:F2}:{relY:F2}");
+                    Debug.WriteLine($"Sent left click: {relX:F2}, {relY:F2}");
                 }
             }
             catch (Exception ex)
@@ -412,15 +462,178 @@ namespace RemCtrl.Pages
 
                 if (tapPosition.HasValue)
                 {
-                    var x = tapPosition.Value.X / image.Width;
-                    var y = tapPosition.Value.Y / image.Height;
+                    var relX = (float)(tapPosition.Value.X / image.Width);
+                    var relY = (float)(tapPosition.Value.Y / image.Height);
 
-                    await Client.SendCommand($"MOUSE_CLICK:RIGHT:{x:F2}:{y:F2}");
+                    relX = Math.Max(0, Math.Min(1, relX));
+                    relY = Math.Max(0, Math.Min(1, relY));
+
+                    await Client.SendCommand($"MOUSE_CLICK:RIGHT:{relX:F2}:{relY:F2}");
+                    Debug.WriteLine($"Sent right click: {relX:F2}, {relY:F2}");
                 }
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"Double tap error: {ex.Message}");
+            }
+        }
+        // Обработчики для аудио-кнопок
+        private async void OnSoundToggleClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Error", "Not connected to server", "OK");
+                    return;
+                }
+
+                // Менеджер уже обработает логику и отправит команду
+                // Этот метод нужен только для привязки в XAML
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Sound toggle error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to toggle sound: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnNextAudioClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Error", "Not connected to server", "OK");
+                    return;
+                }
+
+                // Менеджер уже обработает логику и отправит команду
+                // Этот метод нужен только для привязки в XAML
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Next audio error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to switch audio: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnVolumeUpClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Error", "Not connected to server", "OK");
+                    return;
+                }
+
+                // Менеджер уже обработает логику и отправит команду
+                // Этот метод нужен только для привязки в XAML
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Volume up error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to increase volume: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnVolumeDownClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Error", "Not connected to server", "OK");
+                    return;
+                }
+
+                // Менеджер уже обработает логику и отправит команду
+                // Этот метод нужен только для привязки в XAML
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Volume down error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to decrease volume: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnPlayPauseClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Error", "Not connected to server", "OK");
+                    return;
+                }
+
+                // Менеджер уже обработает логику и отправит команду
+                // Этот метод нужен только для привязки в XAML
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Play/Pause error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to toggle play/pause: {ex.Message}", "OK");
+            }
+        }
+
+        private async void OnMuteClicked(object sender, EventArgs e)
+        {
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Error", "Not connected to server", "OK");
+                    return;
+                }
+
+                // Менеджер уже обработает логику и отправит команду
+                // Этот метод нужен только для привязки в XAML
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Mute error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to toggle mute: {ex.Message}", "OK");
+            }
+        }
+        private async void OnImagePanned(object sender, PanUpdatedEventArgs e)
+        {
+            if (!_isScreenSharing) return;
+
+            try
+            {
+                var image = (CachedImage)sender;
+
+                switch (e.StatusType)
+                {
+                    case GestureStatus.Started:
+                        _isPanning = true;
+                        _lastPanPosition = new Point(e.TotalX, e.TotalY);
+                        break;
+
+                    case GestureStatus.Running:
+                        if (_isPanning)
+                        {
+                            // Отправляем относительное перемещение
+                            var deltaX = e.TotalX - _lastPanPosition.X;
+                            var deltaY = e.TotalY - _lastPanPosition.Y;
+
+                            await Client.SendCommand($"MOUSE_MOVE_RELATIVE:{(int)deltaX}:{(int)deltaY}");
+
+                            _lastPanPosition = new Point(e.TotalX, e.TotalY);
+                        }
+                        break;
+
+                    case GestureStatus.Completed:
+                    case GestureStatus.Canceled:
+                        _isPanning = false;
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Pan gesture error: {ex.Message}");
             }
         }
     }
