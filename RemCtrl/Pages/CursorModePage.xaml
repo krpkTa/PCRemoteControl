@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.Pages.CursorModePage"
+             Title="CursorModePage">
+    <Grid RowDefinitions="Auto,*,Auto,Auto"
+          ColumnDefinitions="*"
+          BackgroundColor="#1a1a1a"
+          Padding="10">
+
+        <!-- Header -->
+        <Frame Grid.Row="0"
+               BackgroundColor="#2d2d2d"
+               BorderColor="#404040"
+               CornerRadius="10"
+               Padding="15">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="🖱️ Cursor Control Mode"
+                       FontSize="20"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalOptions="Center" />
+
+                <Label x:Name="StatusLabel"
+                       Text="Disconnected"
+                       FontSize="14"
+                       TextColor="#ff6b6b"
+                       HorizontalOptions="Center" />
+
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- Touch Area for Cursor Control -->
+        <Frame Grid.Row="1"
+               BackgroundColor="#2d2d2d"
+               BorderColor="#404040"
+               CornerRadius="15"
+               Padding="0"
+               Margin="0,10,0,10">
+            <Grid x:Name="TouchArea"
+                  BackgroundColor="Transparent">
+
+                <!-- Cursor position indicator -->
+                <BoxView x:Name="CursorIndicator"
+                         WidthRequest="20"
+                         HeightRequest="20"
+                         Color="Red"
+                         CornerRadius="10"
+                         TranslationX="0"
+                         TranslationY="0"
+                         IsVisible="False"
+                         HorizontalOptions="Start"
+                         VerticalOptions="Start" />
+
+                <!-- Instructions -->
+                <Label Text="👆 Touch and drag to move cursor\n\n👆 Tap to click\n\n👆 Double tap to double click\n\n👇 Long press for right click"
+                       FontSize="16"
+                       TextColor="#888"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center"
+                       HorizontalTextAlignment="Center"
+                       x:Name="InstructionsLabel" />
+            </Grid>
+        </Frame>
+
+        <!-- Control Buttons -->
+        <ScrollView Grid.Row="2">
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button x:Name="LeftClickBtn"
+                        Text="Left Click"
+                        BackgroundColor="#2196F3"
+                        TextColor="White"
+                        CornerRadius="20"
+                        Padding="20,10"
+                        Clicked="OnLeftClickClicked" />
+
+                <Button x:Name="RightClickBtn"
+                        Text="Right Click"
+                        BackgroundColor="#FF9800"
+                        TextColor="White"
+                        CornerRadius="20"
+                        Padding="20,10"
+                        Clicked="OnRightClickClicked" />
+
+                <Button x:Name="DoubleClickBtn"
+                        Text="Double Click"
+                        BackgroundColor="#9C27B0"
+                        TextColor="White"
+                        CornerRadius="20"
+                        Padding="20,10"/>
+            </HorizontalStackLayout>
+        </ScrollView>
+
+        <!-- Scroll Controls -->
+        <Grid Grid.Row="3"
+              ColumnDefinitions="*,*,*"
+              ColumnSpacing="10"
+              Margin="0,5,0,0">
+
+            <Button x:Name="ScrollUpBtn"
+                    Text="🔼 Scroll Up"
+                    BackgroundColor="#607D8B"
+                    TextColor="White"
+                    CornerRadius="20"/>
+
+            <Button x:Name="ScrollDownBtn"
+                    Text="🔽 Scroll Down"
+                    BackgroundColor="#607D8B"
+                    TextColor="White"
+                    CornerRadius="20"
+                    Grid.Column="1"/>
+
+            <Button x:Name="BackBtn"
+                    Text="Back"
+                    BackgroundColor="#757575"
+                    TextColor="White"
+                    CornerRadius="20"
+                    Grid.Column="2"
+                    Clicked="OnBackClicked" />
+        </Grid>
+
+    </Grid>
+</ContentPage>

@@ -597,6 +597,38 @@ namespace RemCtrl.Pages
                 await DisplayAlert("Error", $"Failed to toggle mute: {ex.Message}", "OK");
             }
         }
+        private async void OnCursorControlClicked(object sender, EventArgs e)
+        {
+            if (!Client.IsConnected)
+            {
+                await DisplayAlert("Not Connected", "Please connect to server first", "OK");
+                return;
+            }
+
+            try
+            {
+                // Останавливаем screen sharing перед переходом
+                if (_isScreenSharing)
+                {
+                    await Client.StopScreenShare();
+                    _isScreenSharing = false;
+
+                    // Обновляем состояние UI
+                    StopButton.IsEnabled = false;
+                    StartButton.IsEnabled = true;
+                    LoadingIndicator.IsVisible = false;
+                }
+
+                // Переходим на страницу управления курсором
+                var cursorPage = new CursorModePage();
+                await Navigation.PushAsync(cursorPage);
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Error", $"Failed to open cursor control: {ex.Message}", "OK");
+                Debug.WriteLine($"Cursor control navigation error: {ex.Message}");
+            }
+        }
         private async void OnImagePanned(object sender, PanUpdatedEventArgs e)
         {
             if (!_isScreenSharing) return;

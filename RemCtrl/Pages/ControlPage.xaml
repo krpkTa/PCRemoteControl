@@ -135,6 +135,10 @@
                         Spacing="15"
                         VerticalOptions="Center">
 
+                <Button x:Name="CursorControlButton"
+                       Text="🎮 Cursor"
+                       Clicked="OnCursorControlClicked"/>
+
                 <!-- Sound On/Off -->
                 <Button x:Name="SoundToggleButton"
                        Text="🔇Mute"

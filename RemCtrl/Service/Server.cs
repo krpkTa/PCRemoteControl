@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
@@ -317,109 +318,6 @@ namespace RemCtrl.Service
             }
         }
 
-        private static async Task ExecuteMouseCommand(string command)
-        {
-            try
-            {
-                var parts = command.Split(':');
-                if (parts.Length < 1) return;
-
-                var mouseCommand = parts[0].ToUpper();
-
-                int screenWidth = ScreenInfo.GetScreenWidth();
-                int screenHeight = ScreenInfo.GetScreenHeight();
-
-                switch (mouseCommand)
-                {
-                    case "MOUSE_CLICK":
-                        if (parts.Length >= 4)
-                        {
-                            var button = parts[1].ToUpper();
-                            if (float.TryParse(parts[2], out float relX) && float.TryParse(parts[3], out float relY))
-                            {
-                                int absoluteX = (int)(relX * screenWidth);
-                                int absoluteY = (int)(relY * screenHeight);
-
-                                var mouseButton = button == "RIGHT" ?
-                                    MouseController.MouseButton.Right :
-                                    MouseController.MouseButton.Left;
-
-                                MouseController.MouseClick(mouseButton, absoluteX, absoluteY);
-                                await SendMessageToClient($"MOUSE_CLICK_EXECUTED:{button}:{absoluteX}:{absoluteY}");
-                            }
-                        }
-                        break;
-
-                    case "MOUSE_DOUBLE_CLICK":
-                        if (parts.Length >= 4)
-                        {
-                            var button = parts[1].ToUpper();
-                            if (float.TryParse(parts[2], out float relX) && float.TryParse(parts[3], out float relY))
-                            {
-                                int absoluteX = (int)(relX * screenWidth);
-                                int absoluteY = (int)(relY * screenHeight);
-
-                                var mouseButton = button == "RIGHT" ?
-                                    MouseController.MouseButton.Right :
-                                    MouseController.MouseButton.Left;
-
-                                MouseController.MouseDoubleClick(mouseButton, absoluteX, absoluteY);
-                                await SendMessageToClient($"MOUSE_DOUBLE_CLICK_EXECUTED:{button}:{absoluteX}:{absoluteY}");
-                            }
-                        }
-                        break;
-
-                    case "MOUSE_MOVE":
-                        if (parts.Length >= 3)
-                        {
-                            if (float.TryParse(parts[1], out float relX) && float.TryParse(parts[2], out float relY))
-                            {
-                                int absoluteX = (int)(relX * screenWidth);
-                                int absoluteY = (int)(relY * screenHeight);
-
-                                MouseController.SetCursorPosition(absoluteX, absoluteY);
-                                await SendMessageToClient($"MOUSE_MOVED:{absoluteX}:{absoluteY}");
-                            }
-                        }
-                        break;
-
-                    case "MOUSE_SCROLL":
-                        if (parts.Length >= 2)
-                        {
-                            if (int.TryParse(parts[1], out int delta))
-                            {
-                                var currentPos = MouseController.GetCursorPosition();
-                                MouseController.MouseWheel(delta, currentPos.X, currentPos.Y);
-                                await SendMessageToClient($"MOUSE_SCROLLED:{delta}");
-                            }
-                        }
-                        break;
-                    case "MOUSE_MOVE_RELATIVE":
-                        if (parts.Length >= 3)
-                        {
-                            if (int.TryParse(parts[1], out int deltaX) && int.TryParse(parts[2], out int deltaY))
-                            {
-                                MouseController.MouseMoveRelative(deltaX, deltaY);
-                                await SendMessageToClient($"MOUSE_MOVED_RELATIVE:{deltaX}:{deltaY}");
-                            }
-                        }
-                        break;
-
-                    default:
-                        Debug.WriteLine($"[MOUSE] Unknown mouse command: {mouseCommand}");
-                        await SendMessageToClient($"UNKNOWN_MOUSE_COMMAND:{mouseCommand}");
-                        break;
-                }
-
-                Debug.WriteLine($"[MOUSE] ✓ Executed command: {command}");
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[MOUSE] ✗ Error executing mouse command '{command}': {ex.Message}");
-                await SendMessageToClient($"MOUSE_COMMAND_ERROR:{ex.Message}");
-            }
-        }
-
         private static async Task CaptureAndSendScreen()
         {
             Debug.WriteLine($"[SCREEN CAPTURE] Starting screen capture...");
@@ -571,6 +469,136 @@ namespace RemCtrl.Service
             else
             {
                 Debug.WriteLine($"[MESSAGE TO CLIENT] ✗ Cannot send message '{message}': client not connected");
+            }
+        }
+
+        private static async Task ExecuteMouseCommand(string command)
+        {
+            try
+            {
+                Debug.WriteLine($"[MOUSE] Executing mouse command: {command}");
+
+                var parts = command.Split(':');
+                if (parts.Length < 1) return;
+
+                var mouseCommand = parts[0];
+
+                // Обрабатываем команду MOUSE_CLICK
+                if (mouseCommand.Equals("MOUSE_CLICK", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (parts.Length >= 2)
+                    {
+                        var clickType = parts[1];
+                        double x = 0.5, y = 0.5; // координаты по умолчанию (центр)
+
+                        if (parts.Length >= 4)
+                        {
+                            double.TryParse(parts[2], NumberStyles.Any, CultureInfo.InvariantCulture, out x);
+                            double.TryParse(parts[3], NumberStyles.Any, CultureInfo.InvariantCulture, out y);
+                        }
+
+                        // Получаем разрешение экрана
+                        var screenSize = GetScreenSize();
+                        int screenX = (int)(screenSize.Width * x);
+                        int screenY = (int)(screenSize.Height * y);
+
+                        Debug.WriteLine($"[MOUSE] Click at normalized: ({x}, {y}), absolute: ({screenX}, {screenY})");
+
+                        // Сначала перемещаем курсор
+                        MouseController.MoveCursor(screenX, screenY);
+
+                        // Затем выполняем клик
+                        if (clickType.Equals("LEFT", StringComparison.OrdinalIgnoreCase))
+                        {
+                            MouseController.LeftClick();
+                            await SendMessageToClient("LEFT_CLICK_EXECUTED");
+                        }
+                        else if (clickType.Equals("RIGHT", StringComparison.OrdinalIgnoreCase))
+                        {
+                            MouseController.RightClick();
+                            await SendMessageToClient("RIGHT_CLICK_EXECUTED");
+                        }
+                        else if (clickType.Equals("DOUBLE", StringComparison.OrdinalIgnoreCase))
+                        {
+                            MouseController.DoubleClick();
+                            await SendMessageToClient("DOUBLE_CLICK_EXECUTED");
+                        }
+                        else
+                        {
+                            await SendMessageToClient($"UNKNOWN_CLICK_TYPE:{clickType}");
+                        }
+                    }
+                }
+                // Обрабатываем другие форматы команд для обратной совместимости
+                else if (mouseCommand.Equals("MOUSE_LEFT_CLICK", StringComparison.OrdinalIgnoreCase))
+                {
+                    MouseController.LeftClick();
+                    await SendMessageToClient("LEFT_CLICK_EXECUTED");
+                }
+                else if (mouseCommand.Equals("MOUSE_RIGHT_CLICK", StringComparison.OrdinalIgnoreCase))
+                {
+                    MouseController.RightClick();
+                    await SendMessageToClient("RIGHT_CLICK_EXECUTED");
+                }
+                else if (mouseCommand.Equals("MOUSE_DOUBLE_CLICK", StringComparison.OrdinalIgnoreCase))
+                {
+                    MouseController.DoubleClick();
+                    await SendMessageToClient("DOUBLE_CLICK_EXECUTED");
+                }
+                else if (mouseCommand.Equals("MOUSE_MOVE", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (parts.Length >= 2)
+                    {
+                        var coords = parts[1].Split(',');
+                        if (coords.Length == 2 &&
+                            double.TryParse(coords[0], NumberStyles.Any, CultureInfo.InvariantCulture, out double x) &&
+                            double.TryParse(coords[1], NumberStyles.Any, CultureInfo.InvariantCulture, out double y))
+                        {
+                            var screenSize = GetScreenSize();
+                            int screenX = (int)(screenSize.Width * x);
+                            int screenY = (int)(screenSize.Height * y);
+
+                            MouseController.MoveCursor(screenX, screenY);
+                            await SendMessageToClient("MOUSE_MOVED");
+                        }
+                    }
+                }
+                else if (mouseCommand.Equals("MOUSE_SCROLL", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (parts.Length >= 2 && int.TryParse(parts[1], out int scrollAmount))
+                    {
+                        MouseController.Scroll(scrollAmount);
+                        await SendMessageToClient($"SCROLL_EXECUTED:{scrollAmount}");
+                    }
+                }
+                else
+                {
+                    Debug.WriteLine($"[MOUSE] Unknown mouse command: {mouseCommand}");
+                    await SendMessageToClient($"UNKNOWN_MOUSE_COMMAND:{mouseCommand}");
+                }
+
+                Debug.WriteLine($"[MOUSE] ✓ Mouse command executed: {command}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MOUSE] ✗ Error executing mouse command '{command}': {ex.Message}");
+                await SendMessageToClient($"MOUSE_COMMAND_ERROR:{ex.Message}");
+            }
+        }
+
+        // Добавьте метод для получения размера экрана
+        private static (int Width, int Height) GetScreenSize()
+        {
+            try
+            {
+                // Используем ScreenCaptureService для получения размера экрана
+                var primaryDisplay = DeviceDisplay.MainDisplayInfo;
+                return ((int)primaryDisplay.Width, (int)primaryDisplay.Height);
+            }
+            catch
+            {
+                // Значения по умолчанию, если не удалось получить разрешение
+                return (1920, 1080);
             }
         }
     }
