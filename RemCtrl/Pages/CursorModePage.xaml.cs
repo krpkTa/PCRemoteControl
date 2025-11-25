@@ -8,6 +8,8 @@ public partial class CursorModePage : ContentPage
 {
     private IDispatcherTimer _cursorUpdateTimer;
     private Point _lastPanPosition;
+    private double _sensitivity = 1;
+    private bool _isPanning = false;
 
     public CursorModePage()
     {
@@ -22,8 +24,6 @@ public partial class CursorModePage : ContentPage
         Client.ConnectionStateChanged += OnConnectionStateChanged;
         Client.StatusChanged += OnStatusChanged;
         UpdateConnectionState();
-
-        // ✅ ЗАПУСКАЕМ ТАЙМЕР ОБНОВЛЕНИЯ КУРСОРА
         StartCursorUpdateTimer();
     }
 
@@ -32,14 +32,11 @@ public partial class CursorModePage : ContentPage
         base.OnDisappearing();
         Client.ConnectionStateChanged -= OnConnectionStateChanged;
         Client.StatusChanged -= OnStatusChanged;
-
-        // ✅ ОСТАНАВЛИВАЕМ ТАЙМЕР
         StopCursorUpdateTimer();
     }
 
     private void SetupEventHandlers()
     {
-        // ✅ ДОБАВЛЯЕМ ЖЕСТЫ ДЛЯ TOUCH AREA
         var tapGesture = new TapGestureRecognizer();
         tapGesture.Tapped += OnTouchAreaTapped;
         TouchArea.GestureRecognizers.Add(tapGesture);
@@ -52,7 +49,6 @@ public partial class CursorModePage : ContentPage
         doubleTapGesture.Tapped += OnDoubleTapped;
         TouchArea.GestureRecognizers.Add(doubleTapGesture);
 
-        // ✅ ПРИВЯЗЫВАЕМ ОБРАБОТЧИКИ ДЛЯ КНОПОК
         if (DoubleClickBtn != null)
             DoubleClickBtn.Clicked += OnDoubleClickClicked;
 
@@ -63,13 +59,12 @@ public partial class CursorModePage : ContentPage
             ScrollDownBtn.Clicked += OnScrollDownClicked;
     }
 
-    // ✅ ПРАВИЛЬНАЯ РЕАЛИЗАЦИЯ ТАЙМЕРА
     private void StartCursorUpdateTimer()
     {
         try
         {
             _cursorUpdateTimer = Dispatcher.CreateTimer();
-            _cursorUpdateTimer.Interval = TimeSpan.FromSeconds(2); // Каждые 2 секунды
+            _cursorUpdateTimer.Interval = TimeSpan.FromMilliseconds(500);
             _cursorUpdateTimer.Tick += OnCursorUpdateTimerTick;
             _cursorUpdateTimer.Start();
             Debug.WriteLine("Cursor update timer started");
@@ -115,8 +110,6 @@ public partial class CursorModePage : ContentPage
         MainThread.BeginInvokeOnMainThread(() =>
         {
             UpdateConnectionState();
-
-            // ✅ АВТОМАТИЧЕСКИ УПРАВЛЯЕМ ТАЙМЕРОМ ПРИ ИЗМЕНЕНИИ ПОДКЛЮЧЕНИЯ
             if (isConnected)
             {
                 StartCursorUpdateTimer();
@@ -319,22 +312,26 @@ public partial class CursorModePage : ContentPage
             switch (e.StatusType)
             {
                 case GestureStatus.Started:
-                    _lastPanPosition = new Point(0, 0);
-                    Debug.WriteLine("Pan started");
+                    _isPanning = true;
+                    _lastPanPosition = new Point(e.TotalX, e.TotalY);
+                    Debug.WriteLine($"Pan started at: ({e.TotalX}, {e.TotalY})");
                     break;
 
                 case GestureStatus.Running:
-                    double deltaX = e.TotalX - _lastPanPosition.X;
-                    double deltaY = e.TotalY - _lastPanPosition.Y;
+                    if (!_isPanning) break;
 
-                    if (Math.Abs(deltaX) > 1 || Math.Abs(deltaY) > 1)
+                    double deltaX = (e.TotalX - _lastPanPosition.X) * _sensitivity;
+                    double deltaY = (e.TotalY - _lastPanPosition.Y) * _sensitivity;
+
+                    if (Math.Abs(deltaX) > 0.5 || Math.Abs(deltaY) > 0.5)
                     {
-                        _ = Client.SendCommand($"MOUSE_MOVE:{(int)e.TotalX},{(int)e.TotalY}");
+                        _ = Client.SendCommand($"MOUSE_MOVE_RELATIVE:{(int)deltaX},{(int)deltaY}");
+                        Debug.WriteLine($"Pan moving: Δ({(int)deltaX}, {(int)deltaY}) from ({_lastPanPosition.X}, {_lastPanPosition.Y})");
 
                         if (CursorIndicator != null && CursorIndicator.IsVisible)
                         {
-                            CursorIndicator.TranslationX = e.TotalX;
-                            CursorIndicator.TranslationY = e.TotalY;
+                            CursorIndicator.TranslationX += deltaX;
+                            CursorIndicator.TranslationY += deltaY;
                         }
                     }
 
@@ -342,6 +339,8 @@ public partial class CursorModePage : ContentPage
                     break;
 
                 case GestureStatus.Completed:
+                case GestureStatus.Canceled:
+                    _isPanning = false;
                     Debug.WriteLine("Pan completed");
                     break;
             }
@@ -351,6 +350,7 @@ public partial class CursorModePage : ContentPage
             Debug.WriteLine($"Pan gesture error: {ex.Message}");
         }
     }
+
 
     private async void OnBackClicked(object sender, EventArgs e)
     {

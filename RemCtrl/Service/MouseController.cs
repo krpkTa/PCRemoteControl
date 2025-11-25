@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
-using System.Drawing;
 
 namespace RemCtrl.Service
 {
@@ -16,24 +15,6 @@ namespace RemCtrl.Service
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out POINT lpPoint);
 
-        [DllImport("user32.dll")]
-        private static extern IntPtr GetDC(IntPtr hWnd);
-
-        [DllImport("user32.dll")]
-        private static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
-
-        [DllImport("user32.dll")]
-        private static extern bool DrawIcon(IntPtr hDC, int x, int y, IntPtr hIcon);
-
-        [DllImport("user32.dll")]
-        private static extern IntPtr LoadCursor(IntPtr hInstance, uint lpCursorName);
-
-        [DllImport("user32.dll")]
-        private static extern bool SetSystemCursor(IntPtr hCursor, uint id);
-
-        [DllImport("user32.dll")]
-        private static extern bool SystemParametersInfo(uint uiAction, uint uiParam, IntPtr pvParam, uint fWinIni);
-
         [StructLayout(LayoutKind.Sequential)]
         public struct POINT
         {
@@ -41,7 +22,6 @@ namespace RemCtrl.Service
             public int Y;
         }
 
-        // Константы
         private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
         private const uint MOUSEEVENTF_LEFTUP = 0x0004;
         private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
@@ -50,86 +30,81 @@ namespace RemCtrl.Service
         private const uint MOUSEEVENTF_MOVE = 0x0001;
         private const uint MOUSEEVENTF_ABSOLUTE = 0x8000;
 
-        private const uint OCR_NORMAL = 32512;
-        private const uint SPI_SETCURSORS = 0x0057;
-        private const uint SPIF_UPDATEINIFILE = 0x01;
-        private const uint SPIF_SENDCHANGE = 0x02;
-
-        private static IntPtr _originalCursor = IntPtr.Zero;
-        private static bool _cursorBackupCreated = false;
-
-        // Метод 1: Использование относительного перемещения (чаще показывает курсор)
         public static void MoveCursorRelative(int deltaX, int deltaY)
         {
             try
             {
-                mouse_event(MOUSEEVENTF_MOVE, (uint)deltaX, (uint)deltaY, 0, UIntPtr.Zero);
-                Debug.WriteLine($"[MOUSE] Moved cursor relatively: Δ({deltaX}, {deltaY})");
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[MOUSE] Error in relative move: {ex.Message}");
-                // Fallback to absolute positioning
-                MoveCursorAbsolute(deltaX, deltaY);
-            }
-        }
+                GetCursorPos(out POINT currentPos);
 
-        // Метод 2: Абсолютное позиционирование с нормализацией
-        public static void MoveCursorAbsolute(int x, int y)
-        {
-            try
-            {
-                // Нормализуем координаты для mouse_event с флагом ABSOLUTE
-                int normalizedX = (x * 65536) / ScreenInfo.GetScreenWidth();
-                int normalizedY = (y * 65536) / ScreenInfo.GetScreenHeight();
+                int adjustedDeltaX = (int)(deltaX * 1.5);
+                int adjustedDeltaY = (int)(deltaY * 1.5);
 
-                mouse_event(MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_MOVE,
-                          (uint)normalizedX, (uint)normalizedY, 0, UIntPtr.Zero);
+                adjustedDeltaX = Math.Clamp(adjustedDeltaX, -50, 50);
+                adjustedDeltaY = Math.Clamp(adjustedDeltaY, -50, 50);
 
-                Debug.WriteLine($"[MOUSE] Moved cursor to: {x}, {y} (normalized: {normalizedX}, {normalizedY})");
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[MOUSE] Error in absolute move: {ex.Message}");
-                // Final fallback
-                SetCursorPos(x, y);
-            }
-        }
+                int newX = currentPos.X + adjustedDeltaX;
+                int newY = currentPos.Y + adjustedDeltaY;
 
-        // Метод 3: Комбинированный подход (рекомендуется)
-        public static void MoveCursor(int x, int y)
-        {
-            try
-            {
-                // Сначала пробуем абсолютное позиционирование
-                if (!SetCursorPos(x, y))
+                int screenWidth = ScreenInfo.GetScreenWidth();
+                int screenHeight = ScreenInfo.GetScreenHeight();
+
+                newX = Math.Clamp(newX, 0, screenWidth - 1);
+                newY = Math.Clamp(newY, 0, screenHeight - 1);
+
+                if (SetCursorPos(newX, newY))
                 {
-                    // Если не сработало, используем mouse_event
-                    MoveCursorAbsolute(x, y);
+                    Debug.WriteLine($"[MOUSE] Moved from ({currentPos.X}, {currentPos.Y}) to ({newX}, {newY}) Δ({adjustedDeltaX}, {adjustedDeltaY})");
+                }
+                else
+                {
+                    mouse_event(MOUSEEVENTF_MOVE, (uint)adjustedDeltaX, (uint)adjustedDeltaY, 0, UIntPtr.Zero);
+                    Debug.WriteLine($"[MOUSE] Moved relatively via mouse_event: Δ({adjustedDeltaX}, {adjustedDeltaY})");
                 }
 
-                // Принудительно обновляем курсор
                 ForceCursorUpdate();
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"[MOUSE] Error in combined move: {ex.Message}");
+                Debug.WriteLine($"[MOUSE] Error in relative move: {ex.Message}");
             }
         }
 
-        // Метод для принудительного обновления курсора
+        public static void MoveCursorAbsolute(int x, int y)
+        {
+            try
+            {
+                int screenWidth = ScreenInfo.GetScreenWidth();
+                int screenHeight = ScreenInfo.GetScreenHeight();
+
+                x = Math.Clamp(x, 0, screenWidth - 1);
+                y = Math.Clamp(y, 0, screenHeight - 1);
+
+                if (SetCursorPos(x, y))
+                {
+                    Debug.WriteLine($"[MOUSE] Moved cursor to: {x}, {y}");
+                }
+                else
+                {
+                    int normalizedX = (x * 65536) / screenWidth;
+                    int normalizedY = (y * 65536) / screenHeight;
+
+                    mouse_event(MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_MOVE,
+                              (uint)normalizedX, (uint)normalizedY, 0, UIntPtr.Zero);
+                    Debug.WriteLine($"[MOUSE] Moved cursor via mouse_event: {x}, {y}");
+                }
+
+                ForceCursorUpdate();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[MOUSE] Error in absolute move: {ex.Message}");
+            }
+        }
+
         private static void ForceCursorUpdate()
         {
             try
             {
-                // Получаем текущую позицию курсора
-                GetCursorPos(out POINT currentPos);
-
-                // Немного двигаем курсор и возвращаем обратно
-                SetCursorPos(currentPos.X + 1, currentPos.Y);
-                SetCursorPos(currentPos.X, currentPos.Y);
-
-                // Имитируем минимальное движение мыши
                 mouse_event(MOUSEEVENTF_MOVE, 0, 0, 0, UIntPtr.Zero);
             }
             catch (Exception ex)
@@ -138,34 +113,20 @@ namespace RemCtrl.Service
             }
         }
 
-        // Метод для восстановления курсора
-        public static void RestoreCursor()
+        public static POINT GetCurrentPosition()
         {
-            try
-            {
-                if (_cursorBackupCreated && _originalCursor != IntPtr.Zero)
-                {
-                    SystemParametersInfo(SPI_SETCURSORS, 0, _originalCursor, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE);
-                    Debug.WriteLine("[MOUSE] Cursor restored");
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"[MOUSE] Error restoring cursor: {ex.Message}");
-            }
+            GetCursorPos(out POINT point);
+            return point;
         }
 
-        // Остальные методы остаются без изменений
         public static void LeftClick()
         {
             try
             {
                 mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
+                System.Threading.Thread.Sleep(50);
                 mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
                 Debug.WriteLine($"[MOUSE] Left click executed");
-
-                // Обновляем курсор после клика
-                ForceCursorUpdate();
             }
             catch (Exception ex)
             {
@@ -178,11 +139,9 @@ namespace RemCtrl.Service
             try
             {
                 mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, UIntPtr.Zero);
+                System.Threading.Thread.Sleep(50);
                 mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, UIntPtr.Zero);
                 Debug.WriteLine($"[MOUSE] Right click executed");
-
-                // Обновляем курсор после клика
-                ForceCursorUpdate();
             }
             catch (Exception ex)
             {
@@ -200,9 +159,6 @@ namespace RemCtrl.Service
                 mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
                 mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
                 Debug.WriteLine($"[MOUSE] Double click executed");
-
-                // Обновляем курсор после клика
-                ForceCursorUpdate();
             }
             catch (Exception ex)
             {
@@ -221,12 +177,6 @@ namespace RemCtrl.Service
             {
                 Debug.WriteLine($"[MOUSE] Error scrolling: {ex.Message}");
             }
-        }
-
-        public static POINT GetCursorPosition()
-        {
-            GetCursorPos(out POINT point);
-            return point;
         }
     }
 }
