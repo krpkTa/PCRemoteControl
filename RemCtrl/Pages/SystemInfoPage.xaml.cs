@@ -10,7 +10,6 @@ namespace RemCtrl.Pages
         {
             InitializeComponent();
 
-            // Подписываемся на события получения системной информации
             Client.SystemInfoReceived += OnSystemInfoReceived;
             Client.CpuInfoReceived += OnCpuInfoReceived;
             Client.RamInfoReceived += OnRamInfoReceived;
@@ -38,7 +37,6 @@ namespace RemCtrl.Pages
         {
             base.OnDisappearing();
 
-            // Отписываемся от событий
             Client.SystemInfoReceived -= OnSystemInfoReceived;
             Client.CpuInfoReceived -= OnCpuInfoReceived;
             Client.RamInfoReceived -= OnRamInfoReceived;
@@ -52,10 +50,8 @@ namespace RemCtrl.Pages
         {
             try
             {
-                // Показываем состояние загрузки
                 systemName.Text = "Loading system information...";
 
-                // Запрашиваем всю системную информацию
                 await Client.RequestAllSystemInfo();
             }
             catch (Exception ex)
@@ -70,18 +66,15 @@ namespace RemCtrl.Pages
             {
                 try
                 {
-                    // Обновляем основную информацию о системе
                     systemName.Text = $"{systemInfo.SystemName} ({systemInfo.UserName})";
 
-                    // Обновляем информацию о процессоре
                     if (systemInfo.CPU != null)
                     {
                         cpuInfo.Text = $"{systemInfo.CPU.Name}\n" +
                                      $"{systemInfo.CPU.Cores} cores, {systemInfo.CPU.numerOfLogicalProcessor} threads\n" +
                                      $"{systemInfo.CPU.MaxClockSpeed} MHz";
                     }
-
-                    // Обновляем информацию о памяти
+                    
                     if (systemInfo.RAM != null)
                     {
                         ramSize.Text = $"{systemInfo.RAM.TotalMemory} GB\n" +
@@ -89,14 +82,12 @@ namespace RemCtrl.Pages
                                      $"{systemInfo.RAM.Manufacturer}";
                     }
 
-                    // Обновляем информацию о материнской плате
                     if (systemInfo.Motherboard != null)
                     {
                         motherboardModel.Text = $"{systemInfo.Motherboard.Manufacturer}\n" +
                                              $"{systemInfo.Motherboard.Model}";
                     }
 
-                    // Обновляем информацию о видеокарте
                     if (systemInfo.GPU != null)
                     {
                         gpuInfo.Text = $"{systemInfo.GPU.Name}\n" +
@@ -104,10 +95,9 @@ namespace RemCtrl.Pages
                                      $"{systemInfo.GPU.Driver}";
                     }
 
-                    // Обновляем информацию о хранилище
                     if (systemInfo.Storage != null)
                     {
-                        this.storageInfo.Text = $"{systemInfo.Storage.Name}\n" +
+                        storageInfo.Text = $"{systemInfo.Storage.Name}\n" +
                                           $"{systemInfo.Storage.Size} GB\n" +
                                           $"{systemInfo.Storage.Interface}\n";
                     }
@@ -186,19 +176,6 @@ namespace RemCtrl.Pages
             ramSize.Text = "Not available";
             motherboardModel.Text = "Not available";
             gpuInfo.Text = "Not available";
-        }
-
-        // Обработчик для кнопки обновления (если она есть в XAML)
-        private async void OnRefreshClicked(object sender, EventArgs e)
-        {
-            if (Client.IsConnected)
-            {
-                await LoadSystemInfo();
-            }
-            else
-            {
-                await DisplayAlert("Error", "Not connected to PC", "OK");
-            }
         }
     }
 }

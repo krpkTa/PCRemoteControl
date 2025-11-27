@@ -131,14 +131,6 @@
                     </Grid>
                 </VerticalStackLayout>
             </Frame>
-
-            <!-- Refresh Button -->
-            <Border Style="{StaticResource PrimaryButtonBorder}">
-                <Button Text="🔄 Refresh Information" 
-                        Style="{StaticResource PrimaryButton}"
-                        Clicked="OnRefreshClicked"/>
-            </Border>
-
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>
