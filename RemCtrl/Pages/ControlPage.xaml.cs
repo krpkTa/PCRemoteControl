@@ -668,5 +668,10 @@ namespace RemCtrl.Pages
                 Debug.WriteLine($"Pan gesture error: {ex.Message}");
             }
         }
+        private async void OnSystemInfoClicked(object sender, EventArgs e)
+        {
+            var systemInfoPage = new SystemInfoPage();
+            await Navigation.PushAsync(systemInfoPage);
+        }
     }
 }

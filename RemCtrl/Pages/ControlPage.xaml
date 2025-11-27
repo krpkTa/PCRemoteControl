@@ -170,6 +170,11 @@
                        Text="⏸️ Pause"
                        Clicked="OnPlayPauseClicked"
                        Style="{StaticResource AudioControlButton}"/>
+                
+                <Button x:Name="SystemInfoButton"
+                        Text="Info"
+                        Clicked="OnSystemInfoClicked"
+                        Style="{StaticResource AudioControlButton}"/>
 
             </StackLayout>
         </ScrollView>

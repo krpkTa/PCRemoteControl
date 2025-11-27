@@ -1,10 +1,12 @@
-﻿using System;
+﻿using RemCtrl.Models;
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 using System.Threading.Tasks;
-using System.Diagnostics;
 
 namespace RemCtrl.Service
 {
@@ -19,6 +21,13 @@ namespace RemCtrl.Service
         public static event Action<string> MessageReceived;
         public static event Action<bool> ConnectionStateChanged;
         public static event Action<byte[]> ScreenDataReceived;
+
+        public static event Action<SystemInfo> SystemInfoReceived;
+        public static event Action<CPUInfo> CpuInfoReceived;
+        public static event Action<RAMInfo> RamInfoReceived;
+        public static event Action<GPUInfo> GpuInfoReceived;
+        public static event Action<MotherboardInfo> MotherboardInfoReceived;
+        public static event Action<StorageInfo> StorageInfoReceived;
 
         public static bool IsConnected => _isConnected && _tcpClient?.Connected == true;
 
@@ -137,6 +146,8 @@ namespace RemCtrl.Service
                                         _isScreenSharingMode = false;
                                         Debug.WriteLine("Switched to normal mode");
                                     }
+
+                                    ProcessSystemInfoMessage(textMessage);
                                 }
                             }
                         }
@@ -166,6 +177,112 @@ namespace RemCtrl.Service
                 _isScreenSharingMode = false;
                 Disconnect();
             }
+        }
+
+        private static void ProcessSystemInfoMessage(string message)
+        {
+            try
+            {
+                if (message.StartsWith("SYSTEM_INFO_ALL:"))
+                {
+                    string json = message.Substring("SYSTEM_INFO_ALL:".Length);
+                    var systemInfo = JsonSerializer.Deserialize<SystemInfo>(json, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+                    SystemInfoReceived?.Invoke(systemInfo);
+                    Debug.WriteLine("Received complete system info");
+                }
+                else if (message.StartsWith("SYSTEM_INFO_CPU:"))
+                {
+                    string json = message.Substring("SYSTEM_INFO_CPU:".Length);
+                    var cpuInfo = JsonSerializer.Deserialize<CPUInfo>(json, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+                    CpuInfoReceived?.Invoke(cpuInfo);
+                    Debug.WriteLine("Received CPU info");
+                }
+                else if (message.StartsWith("SYSTEM_INFO_RAM:"))
+                {
+                    string json = message.Substring("SYSTEM_INFO_RAM:".Length);
+                    var ramInfo = JsonSerializer.Deserialize<RAMInfo>(json, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+                    RamInfoReceived?.Invoke(ramInfo);
+                    Debug.WriteLine("Received RAM info");
+                }
+                else if (message.StartsWith("SYSTEM_INFO_GPU:"))
+                {
+                    string json = message.Substring("SYSTEM_INFO_GPU:".Length);
+                    var gpuInfo = JsonSerializer.Deserialize<GPUInfo>(json, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+                    GpuInfoReceived?.Invoke(gpuInfo);
+                    Debug.WriteLine("Received GPU info");
+                }
+                else if (message.StartsWith("SYSTEM_INFO_MOTHERBOARD:"))
+                {
+                    string json = message.Substring("SYSTEM_INFO_MOTHERBOARD:".Length);
+                    var motherboardInfo = JsonSerializer.Deserialize<MotherboardInfo>(json, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+                    MotherboardInfoReceived?.Invoke(motherboardInfo);
+                    Debug.WriteLine("Received motherboard info");
+                }
+                else if (message.StartsWith("SYSTEM_INFO_STORAGE:"))
+                {
+                    string json = message.Substring("SYSTEM_INFO_STORAGE:".Length);
+                    var storageInfo = JsonSerializer.Deserialize<StorageInfo>(json, new JsonSerializerOptions
+                    {
+                        PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                    });
+                    StorageInfoReceived?.Invoke(storageInfo);
+                    Debug.WriteLine("Received storage info");
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Error processing system info message: {ex.Message}");
+            }
+        }
+
+        public static async Task RequestAllSystemInfo()
+        {
+            await SendCommand("SYSTEM_INFO_GET_ALL");
+        }
+
+        public static async Task RequestCpuInfo()
+        {
+            await SendCommand("SYSTEM_INFO_GET_CPU");
+        }
+
+        public static async Task RequestRamInfo()
+        {
+            await SendCommand("SYSTEM_INFO_GET_RAM");
+        }
+
+        public static async Task RequestGpuInfo()
+        {
+            await SendCommand("SYSTEM_INFO_GET_GPU");
+        }
+
+        public static async Task RequestMotherboardInfo()
+        {
+            await SendCommand("SYSTEM_INFO_GET_MOTHERBOARD");
+        }
+
+        public static async Task RequestStorageInfo()
+        {
+            await SendCommand("SYSTEM_INFO_GET_STORAGE");
+        }
+
+        public static async Task RefreshSystemInfo()
+        {
+            await SendCommand("SYSTEM_INFO_REFRESH");
         }
 
         public static async Task StartScreenShare()

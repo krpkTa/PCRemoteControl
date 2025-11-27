@@ -2,13 +2,13 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace RemCtrl.Service
+namespace RemCtrl.Controllers
 {
     public static class AudioController
     {
         // Импорт функций Windows API (точно такие же как в работающем клиенте)
         [DllImport("user32.dll")]
-        static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+        static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, nuint dwExtraInfo);
 
         const byte VK_VOLUME_MUTE = 0xAD;
         const byte VK_VOLUME_DOWN = 0xAE;
@@ -62,8 +62,8 @@ namespace RemCtrl.Service
                 Debug.WriteLine($"[AUDIO] Sending NEXT_TRACK command...");
 
                 // Простой и надежный метод - эмуляция нажатия клавиши
-                keybd_event(VK_MEDIA_NEXT_TRACK, 0, KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
-                keybd_event(VK_MEDIA_NEXT_TRACK, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_MEDIA_NEXT_TRACK, 0, KEYEVENTF_EXTENDEDKEY, nuint.Zero);
+                keybd_event(VK_MEDIA_NEXT_TRACK, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, nuint.Zero);
 
                 Debug.WriteLine($"[AUDIO] ✓ NEXT_TRACK command executed");
             }
@@ -124,8 +124,8 @@ namespace RemCtrl.Service
                 Debug.WriteLine($"[AUDIO] Increasing volume to {_currentVolume}%");
 
                 // Простая и надежная эмуляция нажатия клавиши Volume Up
-                keybd_event(VK_VOLUME_UP, 0, KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
-                keybd_event(VK_VOLUME_UP, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_VOLUME_UP, 0, KEYEVENTF_EXTENDEDKEY, nuint.Zero);
+                keybd_event(VK_VOLUME_UP, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, nuint.Zero);
 
                 Debug.WriteLine($"[AUDIO] ✓ Volume increased to {_currentVolume}%");
             }
@@ -150,8 +150,8 @@ namespace RemCtrl.Service
                 Debug.WriteLine($"[AUDIO] Decreasing volume to {_currentVolume}%");
 
                 // Простая и надежная эмуляция нажатия клавиши Volume Down
-                keybd_event(VK_VOLUME_DOWN, 0, KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
-                keybd_event(VK_VOLUME_DOWN, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_VOLUME_DOWN, 0, KEYEVENTF_EXTENDEDKEY, nuint.Zero);
+                keybd_event(VK_VOLUME_DOWN, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, nuint.Zero);
 
                 Debug.WriteLine($"[AUDIO] ✓ Volume decreased to {_currentVolume}%");
             }
@@ -170,8 +170,8 @@ namespace RemCtrl.Service
                 Debug.WriteLine($"[AUDIO] Setting play state to: {(isPlaying ? "PLAYING" : "PAUSED")}");
 
                 // Простая эмуляция нажатия клавиши Play/Pause
-                keybd_event(VK_MEDIA_PLAY_PAUSE, 0, KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
-                keybd_event(VK_MEDIA_PLAY_PAUSE, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_MEDIA_PLAY_PAUSE, 0, KEYEVENTF_EXTENDEDKEY, nuint.Zero);
+                keybd_event(VK_MEDIA_PLAY_PAUSE, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, nuint.Zero);
 
                 Debug.WriteLine($"[AUDIO] ✓ Play/Pause command executed");
             }
@@ -204,8 +204,8 @@ namespace RemCtrl.Service
                 Debug.WriteLine($"[AUDIO] Toggling mute...");
 
                 // Простая эмуляция нажатия клавиши Mute
-                keybd_event(VK_VOLUME_MUTE, 0, KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
-                keybd_event(VK_VOLUME_MUTE, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, UIntPtr.Zero);
+                keybd_event(VK_VOLUME_MUTE, 0, KEYEVENTF_EXTENDEDKEY, nuint.Zero);
+                keybd_event(VK_VOLUME_MUTE, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, nuint.Zero);
 
                 _isMuted = !_isMuted;
                 Debug.WriteLine($"[AUDIO] ✓ Mute toggled to: {_isMuted}");

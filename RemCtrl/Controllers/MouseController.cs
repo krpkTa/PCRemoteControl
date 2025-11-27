@@ -1,8 +1,9 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
+using RemCtrl.Models;
 
-namespace RemCtrl.Service
+namespace RemCtrl.Controllers
 {
     public static class MouseController
     {
@@ -10,7 +11,7 @@ namespace RemCtrl.Service
         private static extern bool SetCursorPos(int x, int y);
 
         [DllImport("user32.dll")]
-        private static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, UIntPtr dwExtraInfo);
+        private static extern void mouse_event(uint dwFlags, uint dx, uint dy, uint dwData, nuint dwExtraInfo);
 
         [DllImport("user32.dll")]
         private static extern bool GetCursorPos(out POINT lpPoint);
@@ -57,7 +58,7 @@ namespace RemCtrl.Service
                 }
                 else
                 {
-                    mouse_event(MOUSEEVENTF_MOVE, (uint)adjustedDeltaX, (uint)adjustedDeltaY, 0, UIntPtr.Zero);
+                    mouse_event(MOUSEEVENTF_MOVE, (uint)adjustedDeltaX, (uint)adjustedDeltaY, 0, nuint.Zero);
                     Debug.WriteLine($"[MOUSE] Moved relatively via mouse_event: Δ({adjustedDeltaX}, {adjustedDeltaY})");
                 }
 
@@ -85,11 +86,11 @@ namespace RemCtrl.Service
                 }
                 else
                 {
-                    int normalizedX = (x * 65536) / screenWidth;
-                    int normalizedY = (y * 65536) / screenHeight;
+                    int normalizedX = x * 65536 / screenWidth;
+                    int normalizedY = y * 65536 / screenHeight;
 
                     mouse_event(MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_MOVE,
-                              (uint)normalizedX, (uint)normalizedY, 0, UIntPtr.Zero);
+                              (uint)normalizedX, (uint)normalizedY, 0, nuint.Zero);
                     Debug.WriteLine($"[MOUSE] Moved cursor via mouse_event: {x}, {y}");
                 }
 
@@ -105,7 +106,7 @@ namespace RemCtrl.Service
         {
             try
             {
-                mouse_event(MOUSEEVENTF_MOVE, 0, 0, 0, UIntPtr.Zero);
+                mouse_event(MOUSEEVENTF_MOVE, 0, 0, 0, nuint.Zero);
             }
             catch (Exception ex)
             {
@@ -123,9 +124,9 @@ namespace RemCtrl.Service
         {
             try
             {
-                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
-                System.Threading.Thread.Sleep(50);
-                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, nuint.Zero);
+                Thread.Sleep(50);
+                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, nuint.Zero);
                 Debug.WriteLine($"[MOUSE] Left click executed");
             }
             catch (Exception ex)
@@ -138,9 +139,9 @@ namespace RemCtrl.Service
         {
             try
             {
-                mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, UIntPtr.Zero);
-                System.Threading.Thread.Sleep(50);
-                mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, UIntPtr.Zero);
+                mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, nuint.Zero);
+                Thread.Sleep(50);
+                mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, nuint.Zero);
                 Debug.WriteLine($"[MOUSE] Right click executed");
             }
             catch (Exception ex)
@@ -153,11 +154,11 @@ namespace RemCtrl.Service
         {
             try
             {
-                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
-                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
-                System.Threading.Thread.Sleep(100);
-                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, UIntPtr.Zero);
-                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, UIntPtr.Zero);
+                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, nuint.Zero);
+                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, nuint.Zero);
+                Thread.Sleep(100);
+                mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, nuint.Zero);
+                mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, nuint.Zero);
                 Debug.WriteLine($"[MOUSE] Double click executed");
             }
             catch (Exception ex)
@@ -170,7 +171,7 @@ namespace RemCtrl.Service
         {
             try
             {
-                mouse_event(MOUSEEVENTF_WHEEL, 0, 0, (uint)scrollAmount, UIntPtr.Zero);
+                mouse_event(MOUSEEVENTF_WHEEL, 0, 0, (uint)scrollAmount, nuint.Zero);
                 Debug.WriteLine($"[MOUSE] Scrolled: {scrollAmount}");
             }
             catch (Exception ex)

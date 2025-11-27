@@ -1,8 +1,11 @@
-﻿using System.Diagnostics;
+﻿using RemCtrl.Controllers;
+using RemCtrl.Models;
+using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Text;
+using System.Text.Json;
 
 namespace RemCtrl.Service
 {
@@ -17,6 +20,8 @@ namespace RemCtrl.Service
         private static ScreenCaptureService _screenCapture;
         private static CancellationTokenSource _screenCaptureCancellation;
         private static bool _isScreenSharing = false;
+
+        private static HardwareInfoService _hardwareInfoService = new HardwareInfoService();
 
         public static event Action<string> StatusChanged;
         public static event Action<string> CommandReceived;
@@ -36,8 +41,11 @@ namespace RemCtrl.Service
                 _screenCapture = new ScreenCaptureService();
                 _screenCaptureCancellation = new CancellationTokenSource();
 
+                // Инициализируем системную информацию при старте сервера
+                _hardwareInfoService.RefreshAllInfo();
+
                 Debug.WriteLine($"[SERVER] ✓ Server successfully started on port {PORT}");
-                Debug.WriteLine($"[SERVER] Local IP addresses:");
+                Debug.WriteLine($"[SERVER] System information initialized");
 
                 var host = Dns.GetHostEntry(Dns.GetHostName());
                 foreach (var ip in host.AddressList)
@@ -188,6 +196,12 @@ namespace RemCtrl.Service
                 if (cleanCommand.StartsWith("AUDIO_", StringComparison.OrdinalIgnoreCase))
                 {
                     await ExecuteAudioCommand(command);
+                    return;
+                }
+
+                if (cleanCommand.StartsWith("SYSTEM_INFO_", StringComparison.OrdinalIgnoreCase))
+                {
+                    await ExecuteSystemInfoCommand(command);
                     return;
                 }
 
@@ -537,6 +551,196 @@ namespace RemCtrl.Service
             else
             {
                 Debug.WriteLine($"[MESSAGE TO CLIENT] ✗ Cannot send message '{message}': client not connected");
+            }
+        }
+
+        private static async Task ExecuteSystemInfoCommand(string command)
+        {
+            try
+            {
+                Debug.WriteLine($"[SYSTEM INFO] Executing system info command: {command}");
+
+                switch (command.ToUpper())
+                {
+                    case "SYSTEM_INFO_GET_ALL":
+                        await SendAllSystemInfo();
+                        break;
+
+                    case "SYSTEM_INFO_GET_CPU":
+                        await SendCpuInfo();
+                        break;
+
+                    case "SYSTEM_INFO_GET_RAM":
+                        await SendRamInfo();
+                        break;
+
+                    case "SYSTEM_INFO_GET_GPU":
+                        await SendGpuInfo();
+                        break;
+
+                    case "SYSTEM_INFO_GET_MOTHERBOARD":
+                        await SendMotherboardInfo();
+                        break;
+
+                    case "SYSTEM_INFO_GET_STORAGE":
+                        await SendStorageInfo();
+                        break;
+
+                    case "SYSTEM_INFO_REFRESH":
+                        _hardwareInfoService.RefreshAllInfo();
+                        await SendMessageToClient("SYSTEM_INFO_REFRESHED");
+                        break;
+
+                    default:
+                        Debug.WriteLine($"[SYSTEM INFO] Unknown system info command: {command}");
+                        await SendMessageToClient($"UNKNOWN_SYSTEM_INFO_COMMAND:{command}");
+                        break;
+                }
+
+                Debug.WriteLine($"[SYSTEM INFO] ✓ System info command executed: {command}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error executing system info command '{command}': {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_ERROR:{ex.Message}");
+            }
+        }
+
+        // Методы для отправки конкретных типов системной информации
+        private static async Task SendAllSystemInfo()
+        {
+            try
+            {
+                var systemInfo = new SystemInfo
+                {
+                    SystemName = Environment.MachineName,
+                    UserName = Environment.UserName,
+                    CPU = _hardwareInfoService.GetProcessorInfo(),
+                    RAM = _hardwareInfoService.GetMemoryInfo(),
+                    GPU = _hardwareInfoService.GetGraphicsInfo(),
+                    Motherboard = _hardwareInfoService.GetMotherboardInfo(),
+                    Storage = _hardwareInfoService.GetStorageInfo(),
+                    Timestamp = DateTime.Now
+                };
+
+                string json = JsonSerializer.Serialize(systemInfo, new JsonSerializerOptions
+                {
+                    WriteIndented = false,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                await SendMessageToClient($"SYSTEM_INFO_ALL:{json}");
+                Debug.WriteLine($"[SYSTEM INFO] ✓ Sent all system info to client");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending all system info: {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task SendCpuInfo()
+        {
+            try
+            {
+                var cpuInfo = _hardwareInfoService.GetProcessorInfo();
+                string json = JsonSerializer.Serialize(cpuInfo, new JsonSerializerOptions
+                {
+                    WriteIndented = false,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                await SendMessageToClient($"SYSTEM_INFO_CPU:{json}");
+                Debug.WriteLine($"[SYSTEM INFO] ✓ Sent CPU info to client");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending CPU info: {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_CPU_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task SendRamInfo()
+        {
+            try
+            {
+                var ramInfo = _hardwareInfoService.GetMemoryInfo();
+                string json = JsonSerializer.Serialize(ramInfo, new JsonSerializerOptions
+                {
+                    WriteIndented = false,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                await SendMessageToClient($"SYSTEM_INFO_RAM:{json}");
+                Debug.WriteLine($"[SYSTEM INFO] ✓ Sent RAM info to client");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending RAM info: {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_RAM_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task SendGpuInfo()
+        {
+            try
+            {
+                var gpuInfo = _hardwareInfoService.GetGraphicsInfo();
+                string json = JsonSerializer.Serialize(gpuInfo, new JsonSerializerOptions
+                {
+                    WriteIndented = false,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                await SendMessageToClient($"SYSTEM_INFO_GPU:{json}");
+                Debug.WriteLine($"[SYSTEM INFO] ✓ Sent GPU info to client");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending GPU info: {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_GPU_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task SendMotherboardInfo()
+        {
+            try
+            {
+                var motherboardInfo = _hardwareInfoService.GetMotherboardInfo();
+                string json = JsonSerializer.Serialize(motherboardInfo, new JsonSerializerOptions
+                {
+                    WriteIndented = false,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                await SendMessageToClient($"SYSTEM_INFO_MOTHERBOARD:{json}");
+                Debug.WriteLine($"[SYSTEM INFO] ✓ Sent motherboard info to client");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending motherboard info: {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_MOTHERBOARD_ERROR:{ex.Message}");
+            }
+        }
+
+        private static async Task SendStorageInfo()
+        {
+            try
+            {
+                var storageInfo = _hardwareInfoService.GetStorageInfo();
+                string json = JsonSerializer.Serialize(storageInfo, new JsonSerializerOptions
+                {
+                    WriteIndented = false,
+                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+                });
+
+                await SendMessageToClient($"SYSTEM_INFO_STORAGE:{json}");
+                Debug.WriteLine($"[SYSTEM INFO] ✓ Sent storage info to client");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending storage info: {ex.Message}");
+                await SendMessageToClient($"SYSTEM_INFO_STORAGE_ERROR:{ex.Message}");
             }
         }
 

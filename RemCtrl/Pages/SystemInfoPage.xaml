@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.Pages.SystemInfoPage"
+             Title="System Information"
+             BackgroundColor="{StaticResource BackgroundLight}">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="20" Padding="20">
+
+            <!-- Header Section -->
+            <Frame Style="{StaticResource HeaderFrame}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="System Information" 
+                           Style="{StaticResource HeaderLabel}"/>
+                    <Label x:Name="systemName" 
+                           Text="Loading..."
+                           TextColor="{StaticResource Black}"
+                           FontSize="16"
+                           HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- CPU Information Card -->
+            <Frame Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="🖥️ CPU Information" 
+                           Style="{StaticResource SectionTitleLabel}"/>
+
+                    <BoxView Style="{StaticResource DividerBoxView}" 
+                             HorizontalOptions="Fill"/>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" 
+                          RowSpacing="10" ColumnSpacing="15">
+                        <Label Grid.Row="0" Grid.Column="0" 
+                               Text="Model:" 
+                               Style="{StaticResource PrimaryLabel}"/>
+                        <Label Grid.Row="0" Grid.Column="1" 
+                               x:Name="cpuInfo" 
+                               Text="Loading..."
+                               Style="{StaticResource PrimaryLabel}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- RAM Information Card -->
+            <Frame Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="💾 RAM Information" 
+                           Style="{StaticResource SectionTitleLabel}"/>
+
+                    <BoxView Style="{StaticResource DividerBoxView}" 
+                             HorizontalOptions="Fill"/>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" 
+                          RowSpacing="10" ColumnSpacing="15">
+                        <Label Grid.Row="0" Grid.Column="0" 
+                               Text="Total Size:" 
+                               Style="{StaticResource PrimaryLabel}"/>
+                        <Label Grid.Row="0" Grid.Column="1" 
+                               x:Name="ramSize" 
+                               Text="Loading..."
+                               Style="{StaticResource PrimaryLabel}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Motherboard Information Card -->
+            <Frame Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="🔌 Motherboard Information" 
+                           Style="{StaticResource SectionTitleLabel}"/>
+
+                    <BoxView Style="{StaticResource DividerBoxView}" 
+                             HorizontalOptions="Fill"/>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" 
+                          RowSpacing="10" ColumnSpacing="15">
+
+                        <Label Grid.Row="1" Grid.Column="0" 
+                               Text="Model:" 
+                               Style="{StaticResource PrimaryLabel}"/>
+                        <Label Grid.Row="1" Grid.Column="1" 
+                               x:Name="motherboardModel" 
+                               Text="Loading..."
+                               Style="{StaticResource PrimaryLabel}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- GPU Information Card -->
+            <Frame Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="🎮 GPU Information" 
+                           Style="{StaticResource SectionTitleLabel}"/>
+
+                    <BoxView Style="{StaticResource DividerBoxView}" 
+                             HorizontalOptions="Fill"/>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" 
+                          RowSpacing="10" ColumnSpacing="15">
+                        <Label Grid.Row="0" Grid.Column="0" 
+                               Text="Model:" 
+                               Style="{StaticResource PrimaryLabel}"/>
+                        <Label Grid.Row="0" Grid.Column="1" 
+                               x:Name="gpuInfo" 
+                               Text="Loading..."
+                               Style="{StaticResource PrimaryLabel}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Storage Information Card -->
+            <Frame Style="{StaticResource CardFrame}">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="💽 Storage Information" 
+                           Style="{StaticResource SectionTitleLabel}"/>
+
+                    <BoxView Style="{StaticResource DividerBoxView}" 
+                             HorizontalOptions="Fill"/>
+
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto" 
+                          RowSpacing="10" ColumnSpacing="15">
+                        <Label Grid.Row="0" Grid.Column="0" 
+                               Text="Disks:" 
+                               Style="{StaticResource PrimaryLabel}"/>
+                        <Label Grid.Row="0" Grid.Column="1" 
+                               x:Name="storageInfo" 
+                               Text="Loading..."
+                               Style="{StaticResource PrimaryLabel}"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Refresh Button -->
+            <Border Style="{StaticResource PrimaryButtonBorder}">
+                <Button Text="🔄 Refresh Information" 
+                        Style="{StaticResource PrimaryButton}"
+                        Clicked="OnRefreshClicked"/>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
