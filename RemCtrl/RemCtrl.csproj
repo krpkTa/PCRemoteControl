@@ -97,6 +97,9 @@
 	  <MauiXaml Update="Pages\SystemInfoPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>
+	  <MauiXaml Update="Pages\VirtualKeysPage.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	  <MauiXaml Update="Styles.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </MauiXaml>

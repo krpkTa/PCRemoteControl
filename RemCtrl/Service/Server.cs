@@ -205,6 +205,12 @@ namespace RemCtrl.Service
                     return;
                 }
 
+                if (cleanCommand.StartsWith("KEYBOARD_", StringComparison.OrdinalIgnoreCase))
+                {
+                    await ExecuteKeyboardCommand(command);
+                    return;
+                }
+
                 switch (cleanCommand.ToUpper())
                 {
                     case "GET_SCREEN":
@@ -741,6 +747,169 @@ namespace RemCtrl.Service
             {
                 Debug.WriteLine($"[SYSTEM INFO] ✗ Error sending storage info: {ex.Message}");
                 await SendMessageToClient($"SYSTEM_INFO_STORAGE_ERROR:{ex.Message}");
+            }
+        }
+
+
+        private static async Task ExecuteKeyboardCommand(string command)
+        {
+            try
+            {
+                Debug.WriteLine($"[KEYBOARD] Executing keyboard command: {command}");
+
+                if (command.StartsWith("KEYBOARD_TEXT:", StringComparison.OrdinalIgnoreCase))
+                {
+                    string text = command.Substring("KEYBOARD_TEXT:".Length);
+                    KeyboardController.SendText(text);
+                    await SendMessageToClient($"TEXT_SENT:{text.Substring(0, Math.Min(text.Length, 50))}");
+                }
+                else
+                {
+                    switch (command.ToUpper())
+                    {
+                        case "KEYBOARD_WIN_DOWN":
+                            KeyboardController.KeyDown(KeyboardController.VirtualKeyCodes.VK_LWIN);
+                            break;
+                        case "KEYBOARD_WIN_UP":
+                            KeyboardController.KeyUp(KeyboardController.VirtualKeyCodes.VK_LWIN);
+                            break;
+                        case "KEYBOARD_WINDOWS":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_LWIN);
+                            break;
+                        case "KEYBOARD_ESCAPE":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_ESCAPE);
+                            break;
+                        case "KEYBOARD_ENTER":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_RETURN);
+                            break;
+                        case "KEYBOARD_TAB":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_TAB);
+                            break;
+                        case "KEYBOARD_SPACE":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_SPACE);
+                            break;
+                        case "KEYBOARD_BACKSPACE":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_BACK);
+                            break;
+                        case "KEYBOARD_DELETE":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_DELETE);
+                            break;
+                        case "KEYBOARD_UP":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_UP);
+                            break;
+                        case "KEYBOARD_DOWN":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_DOWN);
+                            break;
+                        case "KEYBOARD_LEFT":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_LEFT);
+                            break;
+                        case "KEYBOARD_RIGHT":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_RIGHT);
+                            break;
+                        case "KEYBOARD_HOME":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_HOME);
+                            break;
+                        case "KEYBOARD_END":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_END);
+                            break;
+                        case "KEYBOARD_INSERT":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_INSERT);
+                            break;
+                        case "KEYBOARD_PAGEUP":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_PRIOR);
+                            break;
+                        case "KEYBOARD_PAGEDOWN":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_NEXT);
+                            break;
+                        case "KEYBOARD_PRINTSCREEN":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_SNAPSHOT);
+                            break;
+                        case "KEYBOARD_SCROLLLOCK":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_SCROLL);
+                            break;
+                        case "KEYBOARD_PAUSE":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_PAUSE);
+                            break;
+                        case "KEYBOARD_CAPSLOCK":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_CAPITAL);
+                            break;
+                        case "KEYBOARD_NUMLOCK":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_NUMLOCK);
+                            break;
+                        // Модификаторы
+                        case "KEYBOARD_CTRL_DOWN":
+                            KeyboardController.KeyDown(KeyboardController.VirtualKeyCodes.VK_CONTROL);
+                            break;
+                        case "KEYBOARD_CTRL_UP":
+                            KeyboardController.KeyUp(KeyboardController.VirtualKeyCodes.VK_CONTROL);
+                            break;
+                        case "KEYBOARD_SHIFT_DOWN":
+                            KeyboardController.KeyDown(KeyboardController.VirtualKeyCodes.VK_SHIFT);
+                            break;
+                        case "KEYBOARD_SHIFT_UP":
+                            KeyboardController.KeyUp(KeyboardController.VirtualKeyCodes.VK_SHIFT);
+                            break;
+                        case "KEYBOARD_ALT_DOWN":
+                            KeyboardController.KeyDown(KeyboardController.VirtualKeyCodes.VK_MENU);
+                            break;
+                        case "KEYBOARD_ALT_UP":
+                            KeyboardController.KeyUp(KeyboardController.VirtualKeyCodes.VK_MENU);
+                            break;
+                        case "KEYBOARD_MENU":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_APPS);
+                            break;
+                        // F-keys
+                        case "KEYBOARD_F1":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F1);
+                            break;
+                        case "KEYBOARD_F2":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F2);
+                            break;
+                        case "KEYBOARD_F3":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F3);
+                            break;
+                        case "KEYBOARD_F4":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F4);
+                            break;
+                        case "KEYBOARD_F5":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F5);
+                            break;
+                        case "KEYBOARD_F6":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F6);
+                            break;
+                        case "KEYBOARD_F7":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F7);
+                            break;
+                        case "KEYBOARD_F8":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F8);
+                            break;
+                        case "KEYBOARD_F9":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F9);
+                            break;
+                        case "KEYBOARD_F10":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F10);
+                            break;
+                        case "KEYBOARD_F11":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F11);
+                            break;
+                        case "KEYBOARD_F12":
+                            KeyboardController.PressKey(KeyboardController.VirtualKeyCodes.VK_F12);
+                            break;
+                        default:
+                            Debug.WriteLine($"[KEYBOARD] Unknown keyboard command: {command}");
+                            await SendMessageToClient($"UNKNOWN_KEYBOARD_COMMAND:{command}");
+                            return;
+                    }
+
+                    await SendMessageToClient($"KEY_PRESSED:{command}");
+                }
+
+                Debug.WriteLine($"[KEYBOARD] ✓ Keyboard command executed: {command}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[KEYBOARD] ✗ Error executing keyboard command '{command}': {ex.Message}");
+                await SendMessageToClient($"KEYBOARD_COMMAND_ERROR:{ex.Message}");
             }
         }
 

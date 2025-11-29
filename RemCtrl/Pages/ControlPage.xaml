@@ -175,6 +175,10 @@
                         Text="Info"
                         Clicked="OnSystemInfoClicked"
                         Style="{StaticResource AudioControlButton}"/>
+                <Button x:Name="KeyboardButton"
+                        Text="Keys"
+                        Clicked="OnKeyboardButtonClicked"
+                        Style="{StaticResource AudioControlButton}"/>
 
             </StackLayout>
         </ScrollView>

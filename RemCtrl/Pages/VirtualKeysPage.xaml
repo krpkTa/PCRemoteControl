@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.Pages.VirtualKeysPage"
+             Title="Virtual Keyboard"
+             BackgroundColor="{StaticResource BackgroundLight}">
+
+    <ScrollView Orientation="Both">
+        <VerticalStackLayout Spacing="8" Padding="10">
+
+            <!-- Header -->
+            <Frame Style="{StaticResource HeaderFrame}" Padding="15">
+                <Label Text="⌨️ Virtual Keyboard" 
+                       Style="{StaticResource HeaderLabel}"
+                       FontSize="24"/>
+            </Frame>
+
+            <!-- Text Input Field -->
+            <Frame Style="{StaticResource CardFrame}" Padding="15">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Text Input:" 
+                           Style="{StaticResource SectionTitleLabel}"
+                           FontSize="14"/>
+                    <Border Style="{StaticResource InputBorder}" 
+                            HeightRequest="50">
+                        <Entry x:Name="textInput" 
+                               Style="{StaticResource PrimaryEntry}"
+                               Placeholder="Type here or use keyboard below..."
+                               FontSize="14"
+                               HorizontalOptions="Fill"/>
+                    </Border>
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Border Style="{StaticResource PrimaryButtonBorder}" HeightRequest="40">
+                            <Button Text="📤 Send" 
+                                    Style="{StaticResource PrimaryButton}"
+                                    FontSize="12"
+                                    Clicked="OnSendTextClicked"/>
+                        </Border>
+                        <Border Style="{StaticResource SecondaryButtonBorder}" HeightRequest="40">
+                            <Button Text="🗑️ Clear" 
+                                    Style="{StaticResource SecondaryButton}"
+                                    FontSize="12"
+                                    Clicked="OnClearTextClicked"/>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Compact Function Keys -->
+            <Frame Style="{StaticResource CardFrame}" Padding="10">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Function Keys" 
+                           Style="{StaticResource SectionTitleLabel}"
+                           FontSize="12"/>
+
+                    <Grid ColumnDefinitions="*,*,*,*,*,*" RowDefinitions="*,*" 
+                          ColumnSpacing="3" RowSpacing="3">
+                        <!-- First Row -->
+                        <Button Grid.Row="0" Grid.Column="0" Text="Esc" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="0" Grid.Column="1" Text="F1" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="0" Grid.Column="2" Text="F2" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="0" Grid.Column="3" Text="F3" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="0" Grid.Column="4" Text="F4" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="0" Grid.Column="5" Text="F5" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+
+                        <!-- Second Row -->
+                        <Button Grid.Row="1" Grid.Column="0" Text="F6" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="1" Grid.Column="1" Text="F7" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="1" Grid.Column="2" Text="F8" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="1" Grid.Column="3" Text="F9" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="1" Grid.Column="4" Text="F10" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                        <Button Grid.Row="1" Grid.Column="5" Text="F11" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="10"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Main Keyboard -->
+            <Frame Style="{StaticResource CardFrame}" Padding="8">
+                <VerticalStackLayout Spacing="4">
+
+                    <!-- Number Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*,*" 
+                          ColumnSpacing="2">
+                        <Button Grid.Column="0" Text="`" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="1" Text="1" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="2" Text="2" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="3" Text="3" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="4" Text="4" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="5" Text="5" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="6" Text="6" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="7" Text="7" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="8" Text="8" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="9" Text="9" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="10" Text="0" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="11" Text="-" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="12" Text="=" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="13" Text="⌫" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                    </Grid>
+
+                    <!-- First Letter Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*,*" 
+                          ColumnSpacing="2">
+                        <Button Grid.Column="0" Text="Tab" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button Grid.Column="1" Text="Q" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="2" Text="W" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="3" Text="E" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="4" Text="R" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="5" Text="T" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="6" Text="Y" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="7" Text="U" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="8" Text="I" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="9" Text="O" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="10" Text="P" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="11" Text="[" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="12" Text="]" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="13" Text="\" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                    </Grid>
+
+                    <!-- Second Letter Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*,*" 
+                          ColumnSpacing="2">
+                        <Button x:Name="btnCaps" Grid.Column="0" Text="Caps" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button Grid.Column="1" Text="A" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="2" Text="S" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="3" Text="D" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="4" Text="F" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="5" Text="G" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="6" Text="H" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="7" Text="J" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="8" Text="K" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="9" Text="L" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="10" Text=";" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="11" Text="'" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="12" Text="Enter" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                    </Grid>
+
+                    <!-- Third Letter Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*,*,*" 
+                          ColumnSpacing="2">
+                        <Button x:Name="btnShiftLeft" Grid.Column="0" Text="Shift" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button Grid.Column="1" Text="Z" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="2" Text="X" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="3" Text="C" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="4" Text="V" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="5" Text="B" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="6" Text="N" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="7" Text="M" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="8" Text="," Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="9" Text="." Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button Grid.Column="10" Text="/" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="10"/>
+                        <Button x:Name="btnShiftRight" Grid.Column="11" Text="Shift" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                    </Grid>
+
+                    <!-- Bottom Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*" 
+                          ColumnSpacing="2">
+                        <Button x:Name="btnCtrlLeft" Grid.Column="0" Text="Ctrl" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button x:Name="btnWinLeft" Grid.Column="1" Text="Win" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button x:Name="btnAltLeft" Grid.Column="2" Text="Alt" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button Grid.Column="3" Text="Space" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button x:Name="btnAltRight" Grid.Column="4" Text="Alt" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button x:Name="btnWinRight" Grid.Column="5" Text="Win" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button x:Name="btnMenu" Grid.Column="6" Text="Menu" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                        <Button x:Name="btnCtrlRight" Grid.Column="7" Text="Ctrl" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="32" FontSize="9"/>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Navigation and Special Keys -->
+            <Frame Style="{StaticResource CardFrame}" Padding="8">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Navigation and Special Keys" 
+                           Style="{StaticResource SectionTitleLabel}"
+                           FontSize="12"/>
+
+                    <!-- First Special Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="3">
+                        <Button Grid.Column="0" Text="Print" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="1" Text="Scroll" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="2" Text="Pause" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="3" Text="Insert" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="4" Text="Home" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="5" Text="PgUp" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                    </Grid>
+
+                    <!-- Second Special Row -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*" ColumnSpacing="3">
+                        <Button Grid.Column="0" Text="Delete" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="1" Text="End" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="2" Text="PgDn" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="3" Text="Num" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="4" Text="/" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                        <Button Grid.Column="5" Text="*" Clicked="OnKeyPressed" Style="{StaticResource SecondaryButton}" HeightRequest="30" FontSize="9"/>
+                    </Grid>
+
+                    <!-- Arrow Keys -->
+                    <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="*,*" 
+                          ColumnSpacing="3" RowSpacing="3"
+                          HorizontalOptions="Center">
+                        <Button Grid.Row="0" Grid.Column="1" 
+                                Text="↑" 
+                                Clicked="OnKeyPressed"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="30"
+                                FontSize="12"/>
+                        <Button Grid.Row="1" Grid.Column="0" 
+                                Text="←" 
+                                Clicked="OnKeyPressed"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="30"
+                                FontSize="12"/>
+                        <Button Grid.Row="1" Grid.Column="1" 
+                                Text="↓" 
+                                Clicked="OnKeyPressed"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="30"
+                                FontSize="12"/>
+                        <Button Grid.Row="1" Grid.Column="2" 
+                                Text="→" 
+                                Clicked="OnKeyPressed"
+                                Style="{StaticResource SecondaryButton}"
+                                HeightRequest="30"
+                                FontSize="12"/>
+                    </Grid>
+
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Quick Actions -->
+            <Frame Style="{StaticResource CardFrame}" Padding="8">
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Quick Actions" 
+                           Style="{StaticResource SectionTitleLabel}"
+                           FontSize="12"/>
+
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="5">
+                        <Border Style="{StaticResource PrimaryButtonBorder}" HeightRequest="35">
+                            <Button Text="Ctrl+C" 
+                                    Style="{StaticResource PrimaryButton}"
+                                    FontSize="10"
+                                    Clicked="OnQuickActionClicked"/>
+                        </Border>
+                        <Border Style="{StaticResource PrimaryButtonBorder}" HeightRequest="35">
+                            <Button Text="Ctrl+V" 
+                                    Style="{StaticResource PrimaryButton}"
+                                    FontSize="10"
+                                    Clicked="OnQuickActionClicked"/>
+                        </Border>
+                        <Border Style="{StaticResource PrimaryButtonBorder}" HeightRequest="35">
+                            <Button Text="Ctrl+Z" 
+                                    Style="{StaticResource PrimaryButton}"
+                                    FontSize="10"
+                                    Clicked="OnQuickActionClicked"/>
+                        </Border>
+                        <Border Style="{StaticResource PrimaryButtonBorder}" HeightRequest="35">
+                            <Button Text="Alt+F4" 
+                                    Style="{StaticResource PrimaryButton}"
+                                    FontSize="10"
+                                    Clicked="OnQuickActionClicked"/>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

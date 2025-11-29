@@ -673,5 +673,11 @@ namespace RemCtrl.Pages
             var systemInfoPage = new SystemInfoPage();
             await Navigation.PushAsync(systemInfoPage);
         }
+        private async void OnKeyboardButtonClicked(object sender, EventArgs e)
+        {
+            var keyboardPage = new VirtualKeysPage();
+            await Navigation.PushAsync(keyboardPage);
+        }
+
     }
 }

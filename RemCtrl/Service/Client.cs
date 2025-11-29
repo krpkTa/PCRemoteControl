@@ -123,19 +123,16 @@ namespace RemCtrl.Service
                         {
                             if (_isScreenSharingMode)
                             {
-                                // В режиме screen sharing читаем только бинарные данные
                                 await ReadScreenData(cancellationToken);
                             }
                             else
                             {
-                                // Читаем текстовые сообщения
                                 string textMessage = await TryReadTextMessage(cancellationToken);
                                 if (!string.IsNullOrEmpty(textMessage))
                                 {
                                     MessageReceived?.Invoke(textMessage);
                                     Debug.WriteLine($"Received text message: {textMessage}");
 
-                                    // Обрабатываем команды переключения режимов
                                     if (textMessage == "SCREEN_SHARE_STARTED")
                                     {
                                         _isScreenSharingMode = true;
@@ -249,6 +246,7 @@ namespace RemCtrl.Service
                 Debug.WriteLine($"Error processing system info message: {ex.Message}");
             }
         }
+
 
         public static async Task RequestAllSystemInfo()
         {
