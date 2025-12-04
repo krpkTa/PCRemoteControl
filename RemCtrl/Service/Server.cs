@@ -440,7 +440,7 @@ namespace RemCtrl.Service
 
             _ = Task.Run(async () =>
             {
-                const int targetFps = 25;
+                const int targetFps = 15;
                 const int frameDelay = 1000 / targetFps;
                 var stopwatch = new Stopwatch();
                 int frameCount = 0;

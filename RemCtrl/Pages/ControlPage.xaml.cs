@@ -12,10 +12,7 @@ namespace RemCtrl.Pages
         private DateTime _lastFpsUpdate = DateTime.Now;
         private System.Timers.Timer _fpsTimer;
         private bool _isScreenSharing = false;
-        private SemaphoreSlim _imageProcessingSemaphore = new SemaphoreSlim(1, 1);
-        private bool _isImageUpdating = false;
         private DateTime _lastFrameTime = DateTime.MinValue;
-        private const int MIN_FRAME_INTERVAL_MS = 50;
         private Point _lastPanPosition;
         private bool _isPanning = false;
         private AudioControlsManager _audioManager;
@@ -120,34 +117,76 @@ namespace RemCtrl.Pages
             Client.MessageReceived -= OnMessageReceived;
             Client.ConnectionStateChanged -= OnConnectionStateChanged;
         }
+        
+        private const int TARGET_FRAME_INTERVAL_MS = 33; // ~30 FPS
+        private readonly SemaphoreSlim _frameProcessingLock = new SemaphoreSlim(1, 1);
 
         private async void OnScreenDataReceived(byte[] imageData)
         {
-            var now = DateTime.Now;
-            if ((now - _lastFrameTime).TotalMilliseconds < MIN_FRAME_INTERVAL_MS)
-            {
-                return;
-            }
-
-            if (_isImageUpdating || !_imageProcessingSemaphore.Wait(0))
-            {
-                return;
-            }
-
             try
             {
-                _isImageUpdating = true;
-                _lastFrameTime = now;
+                // Быстрая проверка валидности JPEG
+                if (imageData == null || imageData.Length < 2 ||
+                    imageData[0] != 0xFF || imageData[1] != 0xD8)
+                    return;
 
-                await MainThread.InvokeOnMainThreadAsync(() =>
+                var now = DateTime.UtcNow;
+                var timeSinceLastFrame = (now - _lastFrameTime).TotalMilliseconds;
+
+                // Если кадр пришел слишком рано, пропускаем его
+                if (timeSinceLastFrame < TARGET_FRAME_INTERVAL_MS)
+                    return;
+
+                // Пытаемся захватить семафор без блокировки UI
+                if (!_frameProcessingLock.Wait(0))
+                    return;
+
+                try
                 {
-                    ProcessImageData(imageData);
-                });
+                    _lastFrameTime = now;
+
+                    // Используем Task.Run для обработки в фоне, затем UI обновление
+                    await Task.Run(async () =>
+                    {
+                        try
+                        {
+                            // Декодируем изображение в фоновом потоке
+                            using var stream = new MemoryStream(imageData);
+                            var imageSource = ImageSource.FromStream(() => new MemoryStream(imageData));
+
+                            // Обновляем UI в главном потоке
+                            await MainThread.InvokeOnMainThreadAsync(() =>
+                            {
+                                try
+                                {
+                                    // Прямое обновление без анимаций
+                                    ScreenImage.Source = imageSource;
+                                    _frameCount++;
+
+                                    // Обновляем FPS каждые 30 кадров
+                                    if (_frameCount % 30 == 0)
+                                        Debug.WriteLine($"Frame {_frameCount} processed");
+                                }
+                                catch (Exception uiEx)
+                                {
+                                    Debug.WriteLine($"UI update error: {uiEx.Message}");
+                                }
+                            });
+                        }
+                        catch (Exception processingEx)
+                        {
+                            Debug.WriteLine($"Frame processing error: {processingEx.Message}");
+                        }
+                    });
+                }
+                finally
+                {
+                    _frameProcessingLock.Release();
+                }
             }
-            finally
+            catch (Exception ex)
             {
-                _isImageUpdating = false;
-                _imageProcessingSemaphore.Release();
+                Debug.WriteLine($"OnScreenDataReceived error: {ex.Message}");
             }
         }
 
@@ -163,7 +202,6 @@ namespace RemCtrl.Pages
                 }
 
                 UpdateImageWithFFImageLoading(imageData);
-                LoadingIndicator.IsVisible = false;
 
                 if (_frameCount % 30 == 0)
                     Debug.WriteLine($"Screen image updated: {_frameCount} frames");
@@ -277,14 +315,12 @@ namespace RemCtrl.Pages
                 {
                     _isScreenSharing = true;
                     StatusLabel.Text = "Screen sharing active";
-                    LoadingIndicator.IsVisible = true;
                     ScreenImage.IsVisible = true;
                 }
                 else if (message.Contains("SCREEN_SHARE_STOPPED"))
                 {
                     _isScreenSharing = false;
                     StatusLabel.Text = "Screen sharing stopped";
-                    LoadingIndicator.IsVisible = false;
                     ClearImageResources();
                 }
                 else if (message == "PONG")
@@ -315,7 +351,6 @@ namespace RemCtrl.Pages
             if (!Client.IsConnected)
             {
                 StatusLabel.Text = "Disconnected";
-                LoadingIndicator.IsVisible = false;
                 _isScreenSharing = false;
                 ClearImageResources();
             }
@@ -374,7 +409,6 @@ namespace RemCtrl.Pages
 
             try
             {
-                LoadingIndicator.IsVisible = true;
                 StartButton.IsEnabled = false;
                 StopButton.IsEnabled = true;
                 ScreenImage.IsVisible = true;
@@ -384,8 +418,7 @@ namespace RemCtrl.Pages
             }
             catch (Exception ex)
             {
-                await DisplayAlert("Error", $"Failed to start screen share: {ex.Message}", "OK");
-                LoadingIndicator.IsVisible = false;
+                await DisplayAlert("Error", $"Failed to start screen share: {ex.Message}", "OK");                
                 StartButton.IsEnabled = true;
                 StopButton.IsEnabled = false;
             }
@@ -403,7 +436,6 @@ namespace RemCtrl.Pages
             StatusLabel.Text = "Screen sharing stopped";
             StopButton.IsEnabled = false;
             StartButton.IsEnabled = true;
-            LoadingIndicator.IsVisible = false;
             ClearImageResources();
         }
 
@@ -616,7 +648,6 @@ namespace RemCtrl.Pages
                     // Обновляем состояние UI
                     StopButton.IsEnabled = false;
                     StartButton.IsEnabled = true;
-                    LoadingIndicator.IsVisible = false;
                 }
 
                 // Переходим на страницу управления курсором

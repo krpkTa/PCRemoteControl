@@ -83,14 +83,6 @@
                 </ffimageloading:CachedImage.GestureRecognizers>
             </ffimageloading:CachedImage>
 
-            <ActivityIndicator x:Name="LoadingIndicator"
-                             IsRunning="True"
-                             IsVisible="True"
-                             HorizontalOptions="Center"
-                             VerticalOptions="Center"
-                             Color="{StaticResource SecondaryPurple}"
-                             WidthRequest="50"
-                             HeightRequest="50"/>
         </Grid>
 
         <!-- Control buttons -->

@@ -45,7 +45,7 @@ public class ScreenCaptureService
 
     private const int SRCCOPY = 0x00CC0020;
 
-    public byte[] CaptureScreen()
+    public byte[] CaptureScreen(int quality = 70)
     {
         IntPtr hdcSrc = IntPtr.Zero;
         IntPtr hdcDest = IntPtr.Zero;
@@ -105,11 +105,14 @@ public class ScreenCaptureService
             using (var image = System.Drawing.Image.FromHbitmap(hBitmap))
             using (var ms = new MemoryStream())
             {
-                // Сохраняем как PNG вместо JPEG
-                image.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                byte[] result = ms.ToArray();
-                Debug.WriteLine($"[SCREEN CAPTURE] ✓ Screen captured as PNG: {result.Length} bytes");
-                return result;
+                var encoder = ImageCodecInfo.GetImageEncoders()
+           .FirstOrDefault(x => x.FormatID == System.Drawing.Imaging.ImageFormat.Jpeg.Guid);
+
+                var encoderParams = new EncoderParameters(1);
+                encoderParams.Param[0] = new EncoderParameter(Encoder.Quality, quality);
+
+                image.Save(ms, encoder, encoderParams);
+                return ms.ToArray();
             }
         }
         catch (Exception ex)
@@ -124,10 +127,5 @@ public class ScreenCaptureService
             if (hdcDest != IntPtr.Zero) DeleteDC(hdcDest);
             if (hdcSrc != IntPtr.Zero) ReleaseDC(GetDesktopWindow(), hdcSrc);
         }
-    }
-    private ImageCodecInfo GetEncoder(System.Drawing.Imaging.ImageFormat format)
-    {
-        return ImageCodecInfo.GetImageDecoders()
-            .FirstOrDefault(codec => codec.FormatID == format.Guid);
     }
 }

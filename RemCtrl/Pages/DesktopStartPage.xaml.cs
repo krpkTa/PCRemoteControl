@@ -90,7 +90,6 @@ public partial class DesktopStartPage : ContentPage
         try
         {
             
-            // Запускаем сервер в фоновом потоке
             await Task.Run(() =>
             {
                 Server.StartServer();

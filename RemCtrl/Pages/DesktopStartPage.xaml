@@ -99,7 +99,7 @@
 
                                 <Button x:Name="refreshIpButton"
                                         Text="Refresh"
-                                        
+                                        Clicked="OnRefreshIpClicked"
                                         BackgroundColor="Transparent"
                                         TextColor="{StaticResource PrimaryBlue}"
                                         FontSize="12"
@@ -109,7 +109,6 @@
                             </Grid>
                         </Frame>
 
-                        <!-- Статус сервера -->
                         <Border BackgroundColor="{StaticResource SuccessGreen}" 
                                Padding="16,12" 
                                StrokeShape="RoundRectangle 10"
