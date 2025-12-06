@@ -110,8 +110,8 @@
                     CornerRadius="20"
                     Grid.Column="1"/>
 
-            <Button x:Name="BackBtn"
-                    Text="Back"
+            <Button x:Name="KeysButton"
+                    Text="Keys"
                     BackgroundColor="#757575"
                     TextColor="White"
                     CornerRadius="20"

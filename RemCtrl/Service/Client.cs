@@ -75,7 +75,20 @@ namespace RemCtrl.Service
                 return false;
             }
         }
+        public static async Task SendKeyChar(string character)
+        {
+            await SendCommand($"KEYBOARD_CHAR:{character}");
+        }
 
+        public static async Task SendKeyDown(string key)
+        {
+            await SendCommand($"KEYBOARD_KEYDOWN:{key}");
+        }
+
+        public static async Task SendKeyUp(string key)
+        {
+            await SendCommand($"KEYBOARD_KEYUP:{key}");
+        }
         public static async Task SendCommand(string command)
         {
             if (!IsConnected || _networkStream?.CanWrite != true)
@@ -420,6 +433,92 @@ namespace RemCtrl.Service
                 totalRead += bytesRead;
             }
             return totalRead;
+        }
+
+        public static async Task SendKeyPress(string key)
+        {
+            await SendCommand($"KEYBOARD_PRESS:{key}");
+        }
+
+        public static async Task SendText(string text)
+        {
+            await SendCommand($"KEYBOARD_TYPE:{text}");
+        }
+
+        public static async Task SendKeyCombination(string combination)
+        {
+            await SendCommand($"KEYBOARD_COMBINATION:{combination}");
+        }
+
+        public static async Task SendBackspace()
+        {
+            await SendCommand("KEYBOARD_BACKSPACE");
+        }
+
+        public static async Task SendEnter()
+        {
+            await SendCommand("KEYBOARD_ENTER");
+        }
+
+        public static async Task SendEscape()
+        {
+            await SendCommand("KEYBOARD_ESCAPE");
+        }
+
+        public static async Task SendTab()
+        {
+            await SendCommand("KEYBOARD_TAB");
+        }
+
+        public static async Task SendWindowsKey()
+        {
+            await SendCommand("KEYBOARD_WINDOWS");
+        }
+
+        public static async Task SendAltTab()
+        {
+            await SendCommand("KEYBOARD_ALT_TAB");
+        }
+
+        public static async Task SendCtrlAltDelete()
+        {
+            await SendCommand("KEYBOARD_CTRL_ALT_DELETE");
+        }
+
+        // Дополнительные удобные методы
+        public static async Task SendCtrlC()
+        {
+            await SendKeyCombination("CONTROL+C");
+        }
+
+        public static async Task SendCtrlV()
+        {
+            await SendKeyCombination("CONTROL+V");
+        }
+
+        public static async Task SendCtrlX()
+        {
+            await SendKeyCombination("CONTROL+X");
+        }
+
+        public static async Task SendCtrlZ()
+        {
+            await SendKeyCombination("CONTROL+Z");
+        }
+
+        public static async Task SendCtrlA()
+        {
+            await SendKeyCombination("CONTROL+A");
+        }
+
+        public static async Task SendCtrlS()
+        {
+            await SendKeyCombination("CONTROL+S");
+        }
+
+        public static async Task SendAltF4()
+        {
+            await SendKeyCombination("ALT+F4");
         }
 
     }

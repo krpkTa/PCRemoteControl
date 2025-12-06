@@ -14,7 +14,6 @@ namespace RemCtrl.Service
         private readonly Button _volumeDownButton;
         private readonly Button _playPauseButton;
 
-        // Состояния
         private bool _isSoundOn = true;
         private bool _isPlaying = true;
         private bool _isMuted = false;
@@ -116,7 +115,6 @@ namespace RemCtrl.Service
             Debug.WriteLine($"Sent AUDIO_MUTE_TOGGLE:{_isMuted}");
         }
 
-        // Метод для обработки ответов от сервера
         public void HandleServerResponse(string response)
         {
             try

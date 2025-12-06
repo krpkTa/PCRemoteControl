@@ -41,7 +41,6 @@ namespace RemCtrl.Service
                 _screenCapture = new ScreenCaptureService();
                 _screenCaptureCancellation = new CancellationTokenSource();
 
-                // Инициализируем системную информацию при старте сервера
                 _hardwareInfoService.RefreshAllInfo();
 
                 Debug.WriteLine($"[SERVER] ✓ Server successfully started on port {PORT}");
@@ -205,6 +204,12 @@ namespace RemCtrl.Service
                     return;
                 }
 
+                if (cleanCommand.StartsWith("KEYBOARD_", StringComparison.OrdinalIgnoreCase))
+                {
+                    await ExecuteKeyboardCommand(command);
+                    return;
+                }
+
                 switch (cleanCommand.ToUpper())
                 {
                     case "GET_SCREEN":
@@ -242,6 +247,101 @@ namespace RemCtrl.Service
             {
                 Debug.WriteLine($"[COMMAND EXECUTOR] ✗ Error executing command '{cleanCommand}': {ex.Message}");
                 await SendMessageToClient($"COMMAND_ERROR:{ex.Message}");
+            }
+        }
+        private static async Task ExecuteKeyboardCommand(string command)
+        {
+            try
+            {
+                var parts = command.Split(':');
+                if (parts.Length < 1) return;
+
+                var keyboardCommand = parts[0];
+                var parameter = parts.Length > 1 ? parts[1] : string.Empty;
+
+                Debug.WriteLine($"[KEYBOARD] Executing keyboard command: {keyboardCommand} with parameter: {parameter}");
+
+                if (keyboardCommand.Equals("KEYBOARD_PRESS", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKey(parameter);
+                    await SendMessageToClient($"KEY_PRESSED:{parameter}");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_TYPE", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.TypeTextWithCase(parameter);
+                    await SendMessageToClient($"TEXT_TYPED:{parameter.Length} chars");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_CHAR", StringComparison.OrdinalIgnoreCase))
+                {                    
+                    if (parameter.Length == 1)
+                    {
+                        KeyboardController.TypeCharacterWithModifiers(parameter[0]);
+                        await SendMessageToClient($"CHAR_TYPED:{parameter}");
+                    }
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_COMBINATION", StringComparison.OrdinalIgnoreCase))
+                {
+                    var keys = parameter.Split('+');
+                    KeyboardController.PressKeyCombination(keys);
+                    await SendMessageToClient($"KEY_COMBINATION_PRESSED:{parameter}");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_KEYDOWN", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.KeyDown(parameter);
+                    await SendMessageToClient($"KEY_DOWN:{parameter}");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_KEYUP", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.KeyUp(parameter);
+                    await SendMessageToClient($"KEY_UP:{parameter}");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_BACKSPACE", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKey("BACKSPACE");
+                    await SendMessageToClient("BACKSPACE_PRESSED");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_ENTER", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKey("ENTER");
+                    await SendMessageToClient("ENTER_PRESSED");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_ESCAPE", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKey("ESCAPE");
+                    await SendMessageToClient("ESCAPE_PRESSED");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_TAB", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKey("TAB");
+                    await SendMessageToClient("TAB_PRESSED");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_WINDOWS", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKey("LWIN");
+                    await SendMessageToClient("WINDOWS_PRESSED");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_ALT_TAB", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKeyCombination("ALT", "TAB");
+                    await SendMessageToClient("ALT_TAB_PRESSED");
+                }
+                else if (keyboardCommand.Equals("KEYBOARD_CTRL_ALT_DELETE", StringComparison.OrdinalIgnoreCase))
+                {
+                    KeyboardController.PressKeyCombination("CONTROL", "ALT", "DELETE");
+                    await SendMessageToClient("CTRL_ALT_DEL_PRESSED");
+                }
+                else
+                {
+                    Debug.WriteLine($"[KEYBOARD] Unknown keyboard command: {keyboardCommand}");
+                    await SendMessageToClient($"UNKNOWN_KEYBOARD_COMMAND:{keyboardCommand}");
+                }
+
+                Debug.WriteLine($"[KEYBOARD] ✓ Keyboard command executed: {command}");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"[KEYBOARD] ✗ Error executing keyboard command '{command}': {ex.Message}");
+                await SendMessageToClient($"KEYBOARD_COMMAND_ERROR:{ex.Message}");
             }
         }
 

@@ -22,7 +22,6 @@ namespace RemCtrl.Controllers
             public int X;
             public int Y;
         }
-
         private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
         private const uint MOUSEEVENTF_LEFTUP = 0x0004;
         private const uint MOUSEEVENTF_RIGHTDOWN = 0x0008;
@@ -30,7 +29,6 @@ namespace RemCtrl.Controllers
         private const uint MOUSEEVENTF_WHEEL = 0x0800;
         private const uint MOUSEEVENTF_MOVE = 0x0001;
         private const uint MOUSEEVENTF_ABSOLUTE = 0x8000;
-
         public static void MoveCursorRelative(int deltaX, int deltaY)
         {
             try
@@ -69,7 +67,6 @@ namespace RemCtrl.Controllers
                 Debug.WriteLine($"[MOUSE] Error in relative move: {ex.Message}");
             }
         }
-
         public static void MoveCursorAbsolute(int x, int y)
         {
             try
@@ -101,7 +98,6 @@ namespace RemCtrl.Controllers
                 Debug.WriteLine($"[MOUSE] Error in absolute move: {ex.Message}");
             }
         }
-
         private static void ForceCursorUpdate()
         {
             try
@@ -113,13 +109,11 @@ namespace RemCtrl.Controllers
                 Debug.WriteLine($"[MOUSE] Error forcing cursor update: {ex.Message}");
             }
         }
-
         public static POINT GetCurrentPosition()
         {
             GetCursorPos(out POINT point);
             return point;
         }
-
         public static void LeftClick()
         {
             try
@@ -134,7 +128,6 @@ namespace RemCtrl.Controllers
                 Debug.WriteLine($"[MOUSE] Error executing left click: {ex.Message}");
             }
         }
-
         public static void RightClick()
         {
             try
@@ -149,7 +142,6 @@ namespace RemCtrl.Controllers
                 Debug.WriteLine($"[MOUSE] Error executing right click: {ex.Message}");
             }
         }
-
         public static void DoubleClick()
         {
             try
@@ -166,7 +158,6 @@ namespace RemCtrl.Controllers
                 Debug.WriteLine($"[MOUSE] Error executing double click: {ex.Message}");
             }
         }
-
         public static void Scroll(int scrollAmount)
         {
             try

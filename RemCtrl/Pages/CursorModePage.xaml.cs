@@ -354,6 +354,7 @@ public partial class CursorModePage : ContentPage
 
     private async void OnBackClicked(object sender, EventArgs e)
     {
-        await Navigation.PopAsync();
+        var keysPage = new KeysPage();
+        await Navigation.PushAsync(keysPage);
     }
 }

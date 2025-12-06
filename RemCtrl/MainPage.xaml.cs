@@ -188,5 +188,10 @@ namespace RemCtrl
             connectButton.IsEnabled = true;
             connectButton.Text = "CONNECT";
         }
+
+        private async void testKeys_Clicked(object sender, EventArgs e)
+        {
+            await Navigation.PushAsync(new KeysPage());
+        }
     }
 }

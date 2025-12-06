@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="RemCtrl.Pages.KeysPage"
+             Title="Виртуальная клавиатура">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Styles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView Orientation="Vertical">
+        <VerticalStackLayout Spacing="10" Padding="10">
+
+            <!-- Текстовое поле для ввода -->
+            <Border Stroke="#CCCCCC" StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Padding="10">
+                    <Label Text="Текст для ввода:" FontSize="14" TextColor="Gray"/>
+                    <Entry x:Name="InputEntry" 
+                           Placeholder="Введите текст или используйте клавиатуру ниже" 
+                           FontSize="16"/>
+                    <HorizontalStackLayout Spacing="10">
+                        <Button Text="Отправить" 
+                                Clicked="OnSendTextClicked"
+                                BackgroundColor="#2196F3"
+                                TextColor="White"
+                                CornerRadius="10"/>
+                        <Button Text="Очистить" 
+                                Clicked="OnClearTextClicked"
+                                BackgroundColor="#FF9800"
+                                TextColor="White"
+                                CornerRadius="10"/>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Stroke="#CCCCCC" StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Padding="10" Spacing="5">
+                    <Label Text="Навигация" FontSize="16" FontAttributes="Bold"/>
+
+                    <Grid ColumnDefinitions="*,*,*" 
+                          ColumnSpacing="10" 
+                          RowDefinitions="*,*" 
+                          RowSpacing="10"
+                          HeightRequest="120"
+                          HorizontalOptions="Center">
+                        <Button Grid.Row="0" Grid.Column="1" Text="↑" 
+                                Style="{StaticResource KeyboardArrowKeyStyle}"
+                                Clicked="OnArrowUpClicked"/>
+                        <Button Grid.Row="1" Grid.Column="0" Text="←" 
+                                Style="{StaticResource KeyboardArrowKeyStyle}"
+                                Clicked="OnArrowLeftClicked"/>
+                        <Button Grid.Row="1" Grid.Column="1" Text="↓" 
+                                Style="{StaticResource KeyboardArrowKeyStyle}"
+                                Clicked="OnArrowDownClicked"/>
+                        <Button Grid.Row="1" Grid.Column="2" Text="→" 
+                                Style="{StaticResource KeyboardArrowKeyStyle}"
+                                Clicked="OnArrowRightClicked"/>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Быстрые комбинации -->
+            <Border Stroke="#CCCCCC" StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Padding="10" Spacing="5">
+                    <Label Text="Быстрые комбинации" FontSize="16" FontAttributes="Bold"/>
+
+                    <!-- Первый ряд комбинаций -->
+                    <Grid ColumnDefinitions="*,*,*,*" 
+                          ColumnSpacing="2" 
+                          HeightRequest="55">
+                        <Button Text="Ctrl+C" 
+                                Grid.Column="0"
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnCtrlCClicked"
+                                WidthRequest="90"/>
+                        <Button Text="Ctrl+V" 
+                                Grid.Column="1"
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnCtrlVClicked"
+                                WidthRequest="90"/>
+                        <Button Text="Ctrl+X" 
+                                Grid.Column="2"
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnCtrlXClicked"
+                                WidthRequest="90"/>
+                        <Button Text="Ctrl+Z" 
+                                Grid.Column="3"
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnCtrlZClicked"
+                                WidthRequest="90"/>
+                    </Grid>
+
+                    <!-- Второй ряд комбинаций -->
+                    <Grid ColumnDefinitions="*,*,*,*" 
+                          ColumnSpacing="2" 
+                          HeightRequest="55">
+                        <Button Text="Ctrl+A" 
+                                Grid.Column="0"
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnCtrlAClicked"
+                                WidthRequest="90"/>
+                        <Button Text="Ctrl+S" 
+                                Grid.Column="1"
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnCtrlSClicked"
+                                WidthRequest="90"/>
+                        <Button Text="Alt+Tab" 
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Clicked="OnAltTabClicked"
+                                WidthRequest="90"/>
+                        <Button Text="Win+D" 
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Grid.Column="2"
+                                WidthRequest="90"/>
+                        <Button Text="Win+R" 
+                                Style="{StaticResource KeyboardComboKeyStyle}"
+                                Grid.Column="3"
+                                WidthRequest="90"/>
+                    </Grid>
+
+                    <!-- Третий ряд комбинаций -->
+                    <FlexLayout 
+                        JustifyContent="SpaceAround"
+                        Wrap="Wrap"
+                        AlignItems="Center"
+                        HeightRequest="50">
+                        <Button Text="Alt+F4" 
+                                Grid.Column="2"
+                                Style="{StaticResource KeyboardCriticalKeyStyle}"
+                                Clicked="OnAltF4Clicked"
+                                WidthRequest="90"/>
+                        <Button Text="Ctrl+Alt+Del" 
+                                Grid.Column="3"
+                                Style="{StaticResource KeyboardCriticalKeyStyle}"
+                                Clicked="OnCtrlAltDeleteClicked"
+                                WidthRequest="60"/>
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+            <Border Stroke="#CCCCCC" StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                <VerticalStackLayout Padding="10" Spacing="5">
+                    <Label Text="Основная клавиатура" FontSize="16" FontAttributes="Bold"/>
+                    <Button x:Name="CursorModeButton" Text="Cursor Mode" Clicked="CursorModeButton_Clicked"></Button>
+                    <!-- Первый ряд с использованием Grid -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*" 
+              ColumnSpacing="2" 
+              HeightRequest="55">
+                        <Button Grid.Column="0" Text="Q" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="Q"/>
+                        <Button Grid.Column="1" Text="W" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="W"/>
+                        <Button Grid.Column="2" Text="E" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="E"/>
+                        <Button Grid.Column="3" Text="R" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="R"/>
+                        <Button Grid.Column="4" Text="T" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="T"/>
+                        <Button Grid.Column="5" Text="Y" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="Y"/>
+                        <Button Grid.Column="6" Text="U" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="U"/>
+                        <Button Grid.Column="7" Text="I" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="I"/>
+                        <Button Grid.Column="8" Text="O" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="O"/>
+                        <Button Grid.Column="9" Text="P" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="P"/>
+                    </Grid>
+
+                    <!-- Второй ряд (9 клавиш) -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*" 
+              ColumnSpacing="2" 
+              HeightRequest="55">
+                        <Button Grid.Column="0" Text="A" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="A"/>
+                        <Button Grid.Column="1" Text="S" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="S"/>
+                        <Button Grid.Column="2" Text="D" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="D"/>
+                        <Button Grid.Column="3" Text="F" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="F"/>
+                        <Button Grid.Column="4" Text="G" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="G"/>
+                        <Button Grid.Column="5" Text="H" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="H"/>
+                        <Button Grid.Column="6" Text="J" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="J"/>
+                        <Button Grid.Column="7" Text="K" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="K"/>
+                        <Button Grid.Column="8" Text="L" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="L"/>
+                    </Grid>
+
+                    <!-- Третий ряд (шире) -->
+                    <Grid ColumnDefinitions="*,*,*,*,*,*,*,*,*,*" 
+              ColumnSpacing="2" 
+              HeightRequest="55">
+                        <Button Grid.Column="0" Grid.ColumnSpan="2" Text="Shift" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}" 
+                    Clicked="OnShiftClicked" 
+                    x:Name="ShiftButton"/>
+                        <Button Grid.Column="2" Text="Z" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="Z"/>
+                        <Button Grid.Column="3" Text="X" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="X"/>
+                        <Button Grid.Column="4" Text="C" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="C"/>
+                        <Button Grid.Column="5" Text="V" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="V"/>
+                        <Button Grid.Column="6" Text="B" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="B"/>
+                        <Button Grid.Column="7" Text="N" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="N"/>
+                        <Button Grid.Column="8" Text="M" Style="{StaticResource KeyboardKeyStyle}" Clicked="OnKeyButtonClicked" CommandParameter="M"/>
+                        <Button Grid.Column="9" Text="⌫" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}"
+                    Clicked="OnBackspaceClicked"/>
+                    </Grid>
+
+                    <!-- Четвертый ряд (модификаторы) -->
+                    <Grid ColumnDefinitions="*,*,*,*,*" 
+              ColumnSpacing="2" 
+              HeightRequest="55">
+                        <Button Grid.Column="0" Text="Ctrl" 
+                    Style="{StaticResource KeyboardModifierKeyStyle}"
+                    Clicked="OnCtrlClicked" 
+                    x:Name="CtrlButton"/>
+                        <Button Grid.Column="1" Text="Alt" 
+                    Style="{StaticResource KeyboardModifierKeyStyle}"
+                    Clicked="OnAltClicked" 
+                    x:Name="AltButton"/>
+                        <Button Grid.Column="2" Grid.ColumnSpan="2" Text="Space" 
+                    Style="{StaticResource KeyboardSpaceKeyStyle}"
+                    Clicked="OnSpaceClicked"/>
+                        <Button Grid.Column="4" Text="Enter" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}"
+                    Clicked="OnEnterClicked"/>
+                    </Grid>
+
+                    <!-- Пятый ряд (дополнительные клавиши) -->
+                    <Grid ColumnDefinitions="*,*,*,*" 
+              ColumnSpacing="2" 
+              HeightRequest="55">
+                        <Button Grid.Column="0" Text="Tab" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}"
+                    Clicked="OnTabClicked"/>
+                        <Button Grid.Column="1" Text="Esc" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}"
+                    Clicked="OnEscapeClicked"/>
+                        <Button Grid.Column="2" Text="Win" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}"
+                    Clicked="OnWindowsClicked"/>
+                        
+                        <Button Grid.Column="3" Text="Caps"
+                                x:Name="CapsButton" 
+                    Style="{StaticResource KeyboardSpecialKeyStyle}"
+                     Clicked="OnCapsClicked"
+                    />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

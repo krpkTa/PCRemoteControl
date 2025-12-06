@@ -189,84 +189,6 @@ namespace RemCtrl.Pages
                 Debug.WriteLine($"OnScreenDataReceived error: {ex.Message}");
             }
         }
-
-        private void ProcessImageData(byte[] imageData)
-        {
-            try
-            {
-                _frameCount++;
-
-                if (!IsValidImageData(imageData))
-                {
-                    return;
-                }
-
-                UpdateImageWithFFImageLoading(imageData);
-
-                if (_frameCount % 30 == 0)
-                    Debug.WriteLine($"Screen image updated: {_frameCount} frames");
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Image processing error: {ex.Message}");
-            }
-        }
-
-        private bool IsValidImageData(byte[] imageData)
-        {
-            if (imageData == null || imageData.Length < 100)
-                return false;
-
-            return imageData.Length >= 8 &&
-                   imageData[0] == 0x89 && imageData[1] == 0x50 &&
-                   imageData[2] == 0x4E && imageData[3] == 0x47 &&
-                   imageData[4] == 0x0D && imageData[5] == 0x0A &&
-                   imageData[6] == 0x1A && imageData[7] == 0x0A;
-        }
-
-        private void UpdateImageWithFFImageLoading(byte[] imageData)
-        {
-            try
-            {
-                // Используем более простой подход - напрямую через MemoryStream
-                // FFImageLoading автоматически обработает кэширование
-                ScreenImage.Source = ImageSource.FromStream(() => new MemoryStream(imageData));
-
-                // Убедимся, что изображение видимо
-                ScreenImage.IsVisible = true;
-                ScreenImage.Opacity = 1;
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"UpdateImageWithFFImageLoading error: {ex.Message}");
-
-                // Fallback: попробуем альтернативный метод
-                TryAlternativeImageUpdate(imageData);
-            }
-        }
-
-        private async void TryAlternativeImageUpdate(byte[] imageData)
-        {
-            try
-            {
-                // Альтернативный метод через временный файл
-                var tempFilePath = Path.Combine(FileSystem.CacheDirectory, $"screen_{Guid.NewGuid()}.png");
-                await File.WriteAllBytesAsync(tempFilePath, imageData);
-
-                ScreenImage.Source = tempFilePath;
-
-                // Очистим временный файл через некоторое время
-                _ = Task.Delay(5000).ContinueWith(t =>
-                {
-                    try { File.Delete(tempFilePath); } catch { }
-                });
-            }
-            catch (Exception ex)
-            {
-                Debug.WriteLine($"Alternative image update also failed: {ex.Message}");
-            }
-        }
-
         private void CleanupTempFiles()
         {
             try
@@ -703,6 +625,12 @@ namespace RemCtrl.Pages
         {
             var systemInfoPage = new SystemInfoPage();
             await Navigation.PushAsync(systemInfoPage);
+        }
+
+        private async void KeysButton_Clicked(object sender, EventArgs e)
+        {
+            var keysPage = new KeysPage();
+            await Navigation.PushAsync(keysPage);
         }
     }
 }
