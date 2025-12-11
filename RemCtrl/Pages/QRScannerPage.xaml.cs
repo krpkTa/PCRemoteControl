@@ -18,9 +18,9 @@ public partial class QRScannerPage : ContentPage
     {
         cameraView = new CameraBarcodeReaderView
         {
-            Options = new BarcodeReaderOptions // No need for ZXing.Net.Maui. prefix
+            Options = new BarcodeReaderOptions
             {
-                Formats = BarcodeFormat.QrCode, // Use "BarcodeFormats", plural
+                Formats = BarcodeFormat.QrCode,
                 AutoRotate = true,
                 Multiple = false,
                 TryHarder = true
@@ -29,7 +29,6 @@ public partial class QRScannerPage : ContentPage
             IsTorchOn = false
         };
 
-        // Correct event name is "BarcodesDetected"
         cameraView.BarcodesDetected += OnBarcodeDetected;
         mainGrid.Children.Insert(0, cameraView);
     }
@@ -47,21 +46,17 @@ public partial class QRScannerPage : ContentPage
 
                 var qrResult = firstResult.Value;
 
-                // Show status
                 if (statusLabel != null)
                 {
                     statusLabel.Text = $"Scanned: {qrResult}";
                     statusLabel.IsVisible = true;
                 }
 
-                // Stop detection
                 if (cameraView != null)
                     cameraView.IsDetecting = false;
 
-                // Return result and close page
                 OnQrCodeScanned?.Invoke(qrResult);
 
-                // Close after short delay to show feedback
                 if (Application.Current != null && Application.Current.Dispatcher != null)
                 {
                     Application.Current.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () =>
@@ -83,27 +78,25 @@ public partial class QRScannerPage : ContentPage
 
     private async Task ClosePageAsync()
     {
-        if (_isClosing) return; // ѕредотвращаем двойное закрытие
+        if (_isClosing) return;
 
         _isClosing = true;
 
         try
         {
-            // ќстанавливаем камеру
+          
             if (cameraView != null)
             {
                 cameraView.IsDetecting = false;
                 cameraView.BarcodesDetected -= OnBarcodeDetected;
             }
 
-            // ѕровер€ем, есть ли модальные страницы в стеке
             if (Navigation.ModalStack.Count > 0 && Navigation.ModalStack.Last() == this)
             {
                 await Navigation.PopModalAsync();
             }
             else
-            {
-                // ≈сли страница уже не в стеке, просто возвращаемс€
+            {                
                 Console.WriteLine("Page is already not in modal stack");
             }
         }

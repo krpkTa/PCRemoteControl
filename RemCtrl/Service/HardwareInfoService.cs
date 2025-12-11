@@ -37,7 +37,6 @@ namespace RemCtrl.Service
             }
             catch (Exception ex)
             {
-                // Логирование ошибки
                 System.Diagnostics.Debug.WriteLine($"Error getting CPU info: {ex.Message}");
             }
 
@@ -53,7 +52,6 @@ namespace RemCtrl.Service
                     foreach (ManagementObject obj in searcher.Get())
                     {
                         string name = obj["Name"]?.ToString() ?? "Unknown";
-                        // Пропускаем базовые видеоадаптеры
                         if (!name.Contains("Base Video") && !string.IsNullOrEmpty(name))
                         {
                             _gpuInfo = new GPUInfo

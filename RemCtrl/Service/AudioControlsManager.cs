@@ -110,7 +110,6 @@ namespace RemCtrl.Service
             _isMuted = !_isMuted;
             UpdateButtonStates();
 
-            // Отправляем команду на сервер
             await Client.SendCommand($"AUDIO_MUTE_TOGGLE:{_isMuted}");
             Debug.WriteLine($"Sent AUDIO_MUTE_TOGGLE:{_isMuted}");
         }

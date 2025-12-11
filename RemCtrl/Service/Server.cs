@@ -706,7 +706,6 @@ namespace RemCtrl.Service
             }
         }
 
-        // Методы для отправки конкретных типов системной информации
         private static async Task SendAllSystemInfo()
         {
             try

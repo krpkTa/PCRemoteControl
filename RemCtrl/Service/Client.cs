@@ -41,9 +41,8 @@ namespace RemCtrl.Service
                 StatusChanged?.Invoke($"Connecting to {serverIp}:{port}...");
                 Debug.WriteLine($"Connecting to {serverIp}:{port}...");
 
-                // Устанавливаем таймаут подключения
                 var connectTask = _tcpClient.ConnectAsync(serverIp, port);
-                var timeoutTask = Task.Delay(10000); // 10 секунд
+                var timeoutTask = Task.Delay(10000);
 
                 var completedTask = await Task.WhenAny(connectTask, timeoutTask);
 
@@ -53,7 +52,7 @@ namespace RemCtrl.Service
                     throw new TimeoutException("Connection timeout after 10 seconds");
                 }
 
-                await connectTask; // Проверяем исключения
+                await connectTask;
 
                 _networkStream = _tcpClient.GetStream();
                 _isConnected = true;
@@ -62,7 +61,6 @@ namespace RemCtrl.Service
                 StatusChanged?.Invoke("Connected to PC");
                 Debug.WriteLine("Connected to server");
 
-                // Запускаем прослушивание в отдельном потоке
                 _ = Task.Run(() => ListenForServerMessages(_cancellationTokenSource.Token));
 
                 return true;
@@ -136,19 +134,16 @@ namespace RemCtrl.Service
                         {
                             if (_isScreenSharingMode)
                             {
-                                // В режиме screen sharing читаем только бинарные данные
                                 await ReadScreenData(cancellationToken);
                             }
                             else
                             {
-                                // Читаем текстовые сообщения
                                 string textMessage = await TryReadTextMessage(cancellationToken);
                                 if (!string.IsNullOrEmpty(textMessage))
                                 {
                                     MessageReceived?.Invoke(textMessage);
                                     Debug.WriteLine($"Received text message: {textMessage}");
-
-                                    // Обрабатываем команды переключения режимов
+                                    
                                     if (textMessage == "SCREEN_SHARE_STARTED")
                                     {
                                         _isScreenSharingMode = true;
@@ -359,7 +354,6 @@ namespace RemCtrl.Service
         {
             try
             {
-                // Читаем размер данных (4 байта) с таймаутом
                 byte[] sizeBuffer = new byte[4];
                 int sizeBytesRead = await ReadWithTimeout(_networkStream, sizeBuffer, 4, 5000, cancellationToken);
 
@@ -371,7 +365,7 @@ namespace RemCtrl.Service
 
                 int dataSize = BitConverter.ToInt32(sizeBuffer, 0);
 
-                if (dataSize <= 0 || dataSize > 10 * 1024 * 1024) // 10MB максимум
+                if (dataSize <= 0 || dataSize > 10 * 1024 * 1024)
                 {
                     Debug.WriteLine($"Invalid screen data size: {dataSize}");
                     return;
@@ -379,7 +373,6 @@ namespace RemCtrl.Service
 
                 Debug.WriteLine($"Reading screen data: {dataSize} bytes");
 
-                // Читаем данные экрана с таймаутом
                 byte[] screenData = new byte[dataSize];
                 int dataBytesRead = await ReadWithTimeout(_networkStream, screenData, dataSize, 10000, cancellationToken);
 
@@ -403,7 +396,6 @@ namespace RemCtrl.Service
             }
         }
 
-        // Вспомогательный метод для чтения с таймаутом
         private static async Task<int> ReadWithTimeout(NetworkStream stream, byte[] buffer, int count, int timeoutMs, CancellationToken cancellationToken)
         {
             var readTask = ReadExactlyAsync(stream, buffer, count, cancellationToken);
@@ -419,7 +411,6 @@ namespace RemCtrl.Service
             return await readTask;
         }
 
-        // Вспомогательный метод для чтения точного количества байт
         private static async Task<int> ReadExactlyAsync(NetworkStream stream, byte[] buffer, int count, CancellationToken cancellationToken)
         {
             int totalRead = 0;
@@ -428,7 +419,7 @@ namespace RemCtrl.Service
                 int bytesRead = await stream.ReadAsync(buffer, totalRead, count - totalRead, cancellationToken);
                 if (bytesRead == 0)
                 {
-                    break; // Соединение закрыто
+                    break;
                 }
                 totalRead += bytesRead;
             }
@@ -485,7 +476,6 @@ namespace RemCtrl.Service
             await SendCommand("KEYBOARD_CTRL_ALT_DELETE");
         }
 
-        // Дополнительные удобные методы
         public static async Task SendCtrlC()
         {
             await SendKeyCombination("CONTROL+C");

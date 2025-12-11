@@ -9,16 +9,12 @@ public partial class KeysPage : ContentPage
     private bool _altPressed = false;
     private bool _capsLock = false;
 
-    // Для отображения текущего состояния Caps Lock (должен синхронизироваться с сервером)
-    private bool _serverCapsState = false;
-
     public KeysPage()
     {
         InitializeComponent();
         UpdateModifierButtons();
     }
 
-    // Основной обработчик для буквенных и цифровых клавиш
     private async void OnKeyButtonClicked(object sender, EventArgs e)
     {
         if (sender is Button button)
@@ -31,68 +27,49 @@ public partial class KeysPage : ContentPage
         }
     }
 
-    // Метод для отправки символа с учетом модификаторов
     private async Task SendCharacterWithModifiers(string key)
     {
-        // Для буквенных клавиш
         if (key.Length == 1 && char.IsLetter(key[0]))
         {
             await HandleLetterKey(key);
         }
-        // Для цифровых клавиш
+        
         else if (key.Length == 1 && char.IsDigit(key[0]))
         {
             await HandleDigitKey(key);
         }
         else
         {
-            // Для других клавиш
             await Client.SendKeyPress(key);
         }
     }
 
-    // Обработка буквенных клавиш
     private async Task HandleLetterKey(string key)
     {
         char character = key[0];
-
-        // Правильная логика Caps Lock и Shift:
-        // - Если Caps Lock выключен: Shift делает заглавную, без Shift - строчную
-        // - Если Caps Lock включен: Shift делает строчную, без Shift - заглавную
 
         bool sendUppercase;
 
         if (_capsLock)
         {
-            // Caps Lock включен: инвертируем действие Shift
-            sendUppercase = !_shiftPressed; // без Shift = заглавная, с Shift = строчная
+            sendUppercase = !_shiftPressed;
         }
         else
         {
-            // Caps Lock выключен: обычная логика
-            sendUppercase = _shiftPressed; // с Shift = заглавная, без Shift = строчная
+            sendUppercase = _shiftPressed;
         }
 
-        // Получаем нужный символ
         character = sendUppercase ? char.ToUpper(character) : char.ToLower(character);
 
-        // Отправляем на сервер
         await SendCharacterToServer(character);
 
-        // Если Shift был временным (не режим удержания), сбрасываем его
         ResetTemporaryShift();
     }
 
-    // Обработка цифровых клавиш
     private async Task HandleDigitKey(string key)
     {
-        // Для цифр Shift обычно вводит символы (! @ # $ % и т.д.)
-        // Но это зависит от раскладки. Пока просто отправляем цифру
-
-        // Если Shift нажат, попробуем отправить соответствующий символ
         if (_shiftPressed)
         {
-            // Маппинг цифр на символы при Shift (английская раскладка)
             var shiftMap = new Dictionary<string, string>
             {
                 { "1", "!" }, { "2", "@" }, { "3", "#" }, { "4", "$" },
@@ -102,7 +79,6 @@ public partial class KeysPage : ContentPage
 
             if (shiftMap.TryGetValue(key, out string symbol))
             {
-                // Отправляем комбинацию Shift + цифра
                 await Client.SendKeyCombination($"SHIFT+{key}");
             }
             else
@@ -118,10 +94,8 @@ public partial class KeysPage : ContentPage
         }
     }
 
-    // Отправка символа на сервер (с учетом регистра)
     private async Task SendCharacterToServer(char character)
     {
-        // Для заглавных букв отправляем Shift + буква
         if (char.IsUpper(character))
         {
             string letter = character.ToString().ToUpper();
@@ -129,30 +103,16 @@ public partial class KeysPage : ContentPage
         }
         else
         {
-            // Для строчных букв отправляем просто букву
-            // (сервер должен обработать Caps Lock сам)
             string letter = character.ToString().ToUpper();
             await Client.SendKeyPress(letter);
         }
     }
 
-    // Сброс временного Shift
     private void ResetTemporaryShift()
     {
-        // Сбрасываем Shift только если он не в режиме удержания
-        // В текущей реализации мы сбрасываем всегда после нажатия
         _shiftPressed = false;
         UpdateShiftButton();
     }
-
-    // Альтернативный подход: использовать прямой ввод текста
-    private async Task SendCharacterAsText(char character)
-    {
-        // Просто отправляем символ как текст
-        await Client.SendText(character.ToString());
-    }
-
-    // Обработчики для текстового поля
     private async void OnTextEntryCompleted(object sender, EventArgs e)
     {
         await SendTextToServer();
@@ -182,7 +142,6 @@ public partial class KeysPage : ContentPage
         InputEntry.Text = string.Empty;
     }
 
-    // Обработчики специальных клавиш
     private async void OnBackspaceClicked(object sender, EventArgs e)
     {
         await Client.SendKeyPress("BACKSPACE");
@@ -229,7 +188,6 @@ public partial class KeysPage : ContentPage
         }
     }
 
-    // Обработчики стрелок
     private async void OnArrowUpClicked(object sender, EventArgs e)
     {
         await Client.SendKeyPress("UP");
@@ -250,7 +208,6 @@ public partial class KeysPage : ContentPage
         await Client.SendKeyPress("RIGHT");
     }
 
-    // Обработчики модификаторов
     private void OnShiftClicked(object sender, EventArgs e)
     {
         _shiftPressed = !_shiftPressed;
@@ -269,13 +226,11 @@ public partial class KeysPage : ContentPage
         UpdateAltButton();
     }
 
-    // Обработчик Caps Lock (нужно добавить кнопку в XAML)
     private async void OnCapsClicked(object sender, EventArgs e)
     {
         _capsLock = !_capsLock;
         UpdateCapsButton();
 
-        // Отправляем команду Caps Lock на сервер
         await Client.SendKeyPress("CAPSLOCK");
     }
 
@@ -299,12 +254,8 @@ public partial class KeysPage : ContentPage
 
     private void UpdateCapsButton()
     {
-        // Найти кнопку Caps в XAML (добавьте x:Name="CapsButton")
-        if (CapsButton != null)
-        {
             CapsButton.BackgroundColor = _capsLock ? Color.FromArgb("#4CAF50") : Color.FromArgb("#2196F3");
-            CapsButton.TextColor = Colors.White;
-        }
+            CapsButton.TextColor = Colors.White;        
     }
 
     private void UpdateModifierButtons()
@@ -315,7 +266,6 @@ public partial class KeysPage : ContentPage
         UpdateCapsButton();
     }
 
-    // Обработчики быстрых комбинаций
     private async void OnCtrlCClicked(object sender, EventArgs e)
     {
         await Client.SendKeyCombination("CONTROL+C");
@@ -367,7 +317,6 @@ public partial class KeysPage : ContentPage
         await Client.SendKeyCombination("LWIN+R");
     }
 
-    // Сброс всех модификаторов при уходе со страницы
     protected override void OnDisappearing()
     {
         base.OnDisappearing();

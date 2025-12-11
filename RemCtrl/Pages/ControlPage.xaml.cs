@@ -1,4 +1,4 @@
-using FFImageLoading; // Добавьте эту директиву
+using FFImageLoading; 
 using FFImageLoading.Maui;
 using RemCtrl.Service;
 using System.Diagnostics;
@@ -36,20 +36,20 @@ namespace RemCtrl.Pages
        PlayPauseButton
    );
 
-            // Подписываемся на события клиента для получения ответов от сервера
+            
             Client.MessageReceived += OnClientMessageReceived;
         }
         private void OnClientMessageReceived(string message)
         {
             MainThread.BeginInvokeOnMainThread(() =>
             {
-                // Обрабатываем аудио-ответы от сервера
+                
                 if (message.StartsWith("AUDIO_"))
                 {
                     _audioManager?.HandleServerResponse(message);
                 }
 
-                // Также можно добавить обработку других сообщений если нужно
+                
                 Debug.WriteLine($"Audio response: {message}");
             });
         }
@@ -58,11 +58,10 @@ namespace RemCtrl.Pages
         {
             try
             {
-                // Новый API для настройки FFImageLoading
                 var config = new FFImageLoading.Config.Configuration
                 {
-                    MaxMemoryCacheSize = 256 * 1024 * 1024, // 256MB кэш
-                    FadeAnimationDuration = 0, // Отключаем анимацию
+                    MaxMemoryCacheSize = 256 * 1024 * 1024,
+                    FadeAnimationDuration = 0,
                     FadeAnimationForCachedImages = false,
                     ClearMemoryCacheOnOutOfMemory = true,
                     ExecuteCallbacksOnUIThread = true
@@ -118,14 +117,13 @@ namespace RemCtrl.Pages
             Client.ConnectionStateChanged -= OnConnectionStateChanged;
         }
         
-        private const int TARGET_FRAME_INTERVAL_MS = 33; // ~30 FPS
+        private const int TARGET_FRAME_INTERVAL_MS = 33;
         private readonly SemaphoreSlim _frameProcessingLock = new SemaphoreSlim(1, 1);
 
         private async void OnScreenDataReceived(byte[] imageData)
         {
             try
             {
-                // Быстрая проверка валидности JPEG
                 if (imageData == null || imageData.Length < 2 ||
                     imageData[0] != 0xFF || imageData[1] != 0xD8)
                     return;
@@ -133,11 +131,9 @@ namespace RemCtrl.Pages
                 var now = DateTime.UtcNow;
                 var timeSinceLastFrame = (now - _lastFrameTime).TotalMilliseconds;
 
-                // Если кадр пришел слишком рано, пропускаем его
                 if (timeSinceLastFrame < TARGET_FRAME_INTERVAL_MS)
                     return;
 
-                // Пытаемся захватить семафор без блокировки UI
                 if (!_frameProcessingLock.Wait(0))
                     return;
 
@@ -145,25 +141,20 @@ namespace RemCtrl.Pages
                 {
                     _lastFrameTime = now;
 
-                    // Используем Task.Run для обработки в фоне, затем UI обновление
                     await Task.Run(async () =>
                     {
                         try
                         {
-                            // Декодируем изображение в фоновом потоке
                             using var stream = new MemoryStream(imageData);
                             var imageSource = ImageSource.FromStream(() => new MemoryStream(imageData));
 
-                            // Обновляем UI в главном потоке
                             await MainThread.InvokeOnMainThreadAsync(() =>
                             {
                                 try
-                                {
-                                    // Прямое обновление без анимаций
+                                {                                    
                                     ScreenImage.Source = imageSource;
                                     _frameCount++;
 
-                                    // Обновляем FPS каждые 30 кадров
                                     if (_frameCount % 30 == 0)
                                         Debug.WriteLine($"Frame {_frameCount} processed");
                                 }
@@ -198,7 +189,6 @@ namespace RemCtrl.Pages
                     var cacheDir = FileSystem.CacheDirectory;
                     var files = Directory.GetFiles(cacheDir, "screen_*.png");
 
-                    // Оставляем только последние 10 файлов
                     if (files.Length > 10)
                     {
                         var filesToDelete = files.OrderBy(f => File.GetCreationTime(f))
@@ -284,14 +274,11 @@ namespace RemCtrl.Pages
             {
                 ScreenImage.Source = null;
 
-                // Очищаем кэш FFImageLoading
                 ImageService.Instance.InvalidateMemoryCache();
 
-                // Очищаем временные файлы
                 CleanupTempFiles();
 
-                // Принудительная сборка мусора если нужно
-                if (System.Environment.WorkingSet > 100 * 1024 * 1024)
+                if (Environment.WorkingSet > 100 * 1024 * 1024)
                 {
                     GC.Collect();
                     GC.WaitForPendingFinalizers();
@@ -387,11 +374,9 @@ namespace RemCtrl.Pages
 
                 if (tapPosition.HasValue)
                 {
-                    // Преобразуем координаты касания в относительные координаты (0-1)
                     var relX = (float)(tapPosition.Value.X / image.Width);
                     var relY = (float)(tapPosition.Value.Y / image.Height);
 
-                    // Ограничиваем координаты диапазоном 0-1
                     relX = Math.Max(0, Math.Min(1, relX));
                     relY = Math.Max(0, Math.Min(1, relY));
 
@@ -431,7 +416,6 @@ namespace RemCtrl.Pages
                 Debug.WriteLine($"Double tap error: {ex.Message}");
             }
         }
-        // Обработчики для аудио-кнопок
         private async void OnSoundToggleClicked(object sender, EventArgs e)
         {
             try
@@ -442,8 +426,6 @@ namespace RemCtrl.Pages
                     return;
                 }
 
-                // Менеджер уже обработает логику и отправит команду
-                // Этот метод нужен только для привязки в XAML
             }
             catch (Exception ex)
             {
@@ -462,8 +444,6 @@ namespace RemCtrl.Pages
                     return;
                 }
 
-                // Менеджер уже обработает логику и отправит команду
-                // Этот метод нужен только для привязки в XAML
             }
             catch (Exception ex)
             {
@@ -482,8 +462,6 @@ namespace RemCtrl.Pages
                     return;
                 }
 
-                // Менеджер уже обработает логику и отправит команду
-                // Этот метод нужен только для привязки в XAML
             }
             catch (Exception ex)
             {
@@ -502,8 +480,6 @@ namespace RemCtrl.Pages
                     return;
                 }
 
-                // Менеджер уже обработает логику и отправит команду
-                // Этот метод нужен только для привязки в XAML
             }
             catch (Exception ex)
             {
@@ -522,8 +498,6 @@ namespace RemCtrl.Pages
                     return;
                 }
 
-                // Менеджер уже обработает логику и отправит команду
-                // Этот метод нужен только для привязки в XAML
             }
             catch (Exception ex)
             {
@@ -542,8 +516,6 @@ namespace RemCtrl.Pages
                     return;
                 }
 
-                // Менеджер уже обработает логику и отправит команду
-                // Этот метод нужен только для привязки в XAML
             }
             catch (Exception ex)
             {
@@ -561,18 +533,15 @@ namespace RemCtrl.Pages
 
             try
             {
-                // Останавливаем screen sharing перед переходом
                 if (_isScreenSharing)
                 {
                     await Client.StopScreenShare();
                     _isScreenSharing = false;
 
-                    // Обновляем состояние UI
                     StopButton.IsEnabled = false;
                     StartButton.IsEnabled = true;
                 }
 
-                // Переходим на страницу управления курсором
                 var cursorPage = new CursorModePage();
                 await Navigation.PushAsync(cursorPage);
             }
@@ -600,7 +569,6 @@ namespace RemCtrl.Pages
                     case GestureStatus.Running:
                         if (_isPanning)
                         {
-                            // Отправляем относительное перемещение
                             var deltaX = e.TotalX - _lastPanPosition.X;
                             var deltaY = e.TotalY - _lastPanPosition.Y;
 

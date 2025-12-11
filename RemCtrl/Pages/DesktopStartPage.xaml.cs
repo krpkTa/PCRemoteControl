@@ -114,10 +114,9 @@ public partial class DesktopStartPage : ContentPage
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        // Останавливаем сервер при закрытии страницы
+
         Server.StopServer();
 
-        // Отписываемся от событий
         Server.StatusChanged -= OnServerStatusChanged;
         Server.ClientConnected -= OnClientConnected;
         Server.ClientDisconnected -= OnClientDisconnected;

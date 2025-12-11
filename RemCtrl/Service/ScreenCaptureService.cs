@@ -100,8 +100,7 @@ public class ScreenCaptureService
                 Debug.WriteLine($"[SCREEN CAPTURE] ✗ BitBlt failed");
                 return null;
             }
-
-            // Конвертируем bitmap в byte[] - используем PNG вместо JPEG
+            
             using (var image = System.Drawing.Image.FromHbitmap(hBitmap))
             using (var ms = new MemoryStream())
             {
