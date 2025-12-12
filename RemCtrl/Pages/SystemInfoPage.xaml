@@ -2,14 +2,13 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="RemCtrl.Pages.SystemInfoPage"
-             Title="System Information"
-             BackgroundColor="{StaticResource BackgroundLight}">
+             Title="System Information">
 
     <ScrollView>
         <VerticalStackLayout Spacing="20" Padding="20">
 
             <!-- Header Section -->
-            <Frame Style="{StaticResource HeaderFrame}">
+            <Frame>
                 <VerticalStackLayout Spacing="10">
                     <Label Text="System Information" 
                            Style="{StaticResource HeaderLabel}"/>

@@ -6,22 +6,39 @@ namespace RemCtrl.Pages
 {
     public partial class SystemInfoPage : ContentPage
     {
+        private bool _isInitialized = false;
+
         public SystemInfoPage()
         {
-            InitializeComponent();
+            try
+            {
+                InitializeComponent();
+                _isInitialized = true;
 
-            Client.SystemInfoReceived += OnSystemInfoReceived;
-            Client.CpuInfoReceived += OnCpuInfoReceived;
-            Client.RamInfoReceived += OnRamInfoReceived;
-            Client.GpuInfoReceived += OnGpuInfoReceived;
-            Client.MotherboardInfoReceived += OnMotherboardInfoReceived;
-            Client.StorageInfoReceived += OnStorageInfoReceived;
-            Client.ConnectionStateChanged += OnConnectionStateChanged;
+                if (systemName == null || cpuInfo == null || ramSize == null)
+                {
+                    throw new InvalidOperationException("XAML элементы не найдены. Проверьте SystemInfoPage.xaml");
+                }
+
+                Client.SystemInfoReceived += OnSystemInfoReceived;
+                Client.CpuInfoReceived += OnCpuInfoReceived;
+                Client.RamInfoReceived += OnRamInfoReceived;
+                Client.GpuInfoReceived += OnGpuInfoReceived;
+                Client.MotherboardInfoReceived += OnMotherboardInfoReceived;
+                Client.StorageInfoReceived += OnStorageInfoReceived;
+                Client.ConnectionStateChanged += OnConnectionStateChanged;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Ошибка инициализации SystemInfoPage: {ex.Message}");
+                throw;
+            }
         }
 
         protected override void OnAppearing()
         {
-            base.OnAppearing();
+            if (!_isInitialized)
+                return;
 
             if (Client.IsConnected)
             {

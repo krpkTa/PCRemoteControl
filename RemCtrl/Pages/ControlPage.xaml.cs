@@ -591,8 +591,33 @@ namespace RemCtrl.Pages
         }
         private async void OnSystemInfoClicked(object sender, EventArgs e)
         {
-            var systemInfoPage = new SystemInfoPage();
-            await Navigation.PushAsync(systemInfoPage);
+            try
+            {
+                if (!Client.IsConnected)
+                {
+                    await DisplayAlert("Not Connected", "Please connect to server first", "OK");
+                    return;
+                }
+
+                if (_isScreenSharing)
+                {
+                    await Client.StopScreenShare();
+                    _isScreenSharing = false;
+                }
+
+                await Task.Delay(100);
+
+                var systemInfoPage = new SystemInfoPage();
+                await Navigation.PushAsync(systemInfoPage);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"SystemInfo navigation error: {ex.Message}");
+                await DisplayAlert("Error", $"Failed to open system info: {ex.Message}", "OK");
+
+                if (Navigation.NavigationStack.Count > 1)
+                    await Navigation.PopAsync();
+            }
         }
 
         private async void KeysButton_Clicked(object sender, EventArgs e)

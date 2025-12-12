@@ -1,4 +1,6 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg width="456" height="456" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg">
-    <rect x="0" y="0" width="456" height="456" fill="#512BD4" />
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500">
+  <path d="M 25.921 25.921 L 475.806 25.921 L 475.806 475.805 L 25.921 475.805 Z" style="stroke: rgb(0, 0, 0); fill: rgb(234, 234, 234);"/>
+  <text style="fill: rgb(51, 51, 51); font-family: Arial, sans-serif; font-size: 106.175px; font-weight: 700; text-transform: capitalize; white-space: pre;" transform="matrix(0.890679, 0, 0, 0.875912, 103.423927, 79.107666)" x="50.289" y="147.985">Rem</text>
+  <text style="fill: rgb(51, 51, 51); font-family: Arial, sans-serif; font-size: 111px; font-weight: 700; white-space: pre;" x="108.872" y="312.787">CTRL</text>
 </svg>

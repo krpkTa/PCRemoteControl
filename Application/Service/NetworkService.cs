@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace RemCtrl.Service
 {
-    class NetworkService
+    public class NetworkService
     {
         public static string GetLocalIPAdress()
         {
