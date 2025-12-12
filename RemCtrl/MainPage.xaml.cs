@@ -15,7 +15,6 @@ namespace RemCtrl
         {
             try
             {
-                // Проверяем разрешение на использование камеры
                 var status = await Permissions.CheckStatusAsync<Permissions.Camera>();
 
                 if (status != PermissionStatus.Granted)
@@ -30,16 +29,19 @@ namespace RemCtrl
                     return;
                 }
 
-                // Создаем и открываем страницу сканирования
                 var qrScannerPage = new QRScannerPage();
+
+                var tcs = new TaskCompletionSource<string>();
 
                 qrScannerPage.OnQrCodeScanned += (qrResult) =>
                 {
-                    // Обрабатываем результат сканирования
-                    ProcessQrResult(qrResult);
+                    tcs.TrySetResult(qrResult);
                 };
 
                 await Navigation.PushModalAsync(qrScannerPage);
+
+                var result = await tcs.Task;
+                ProcessQrResult(result);
             }
             catch (Exception ex)
             {
@@ -67,21 +69,18 @@ namespace RemCtrl
 
             try
             {
-                // Пытаемся распарсить как URL
                 if (Uri.TryCreate(qrResult, UriKind.Absolute, out Uri uri))
                 {
                     ipAddress = uri.Host;
                     return true;
                 }
 
-                // Пытаемся распарсить как IP-адрес
                 if (System.Net.IPAddress.TryParse(qrResult, out _))
                 {
                     ipAddress = qrResult;
                     return true;
                 }
 
-                // Дополнительные форматы, которые вы можете поддерживать
                 if (qrResult.StartsWith("rectrl://"))
                 {
                     var cleanResult = qrResult.Replace("rectrl://", "");
@@ -94,7 +93,6 @@ namespace RemCtrl
             }
             catch
             {
-                // В случае ошибки просто возвращаем false
             }
 
             return false;
@@ -116,11 +114,9 @@ namespace RemCtrl
         {
             try
             {
-                // Показываем индикатор загрузки
                 connectButton.IsEnabled = false;
                 connectButton.Text = "CONNECTING...";
 
-                // Создаем тестовое подключение для проверки доступности сервера
                 bool isServerAvailable = await TestServerConnection(ipAddress);
 
                 if (!isServerAvailable)
@@ -130,8 +126,7 @@ namespace RemCtrl
                     return;
                 }
 
-                // Устанавливаем реальное подключение через Client сервис
-                bool connectionSuccess = await Client.ConnectToServer(ipAddress); // Предполагаемый метод подключения
+                bool connectionSuccess = await Client.ConnectToServer(ipAddress);
 
                 if (!connectionSuccess)
                 {
@@ -140,7 +135,6 @@ namespace RemCtrl
                     return;
                 }
 
-                // Переходим на страницу управления
                 await Navigation.PushAsync(new ControlPage());
             }
             catch (Exception ex)
@@ -162,16 +156,16 @@ namespace RemCtrl
             {
                 using var client = new System.Net.Sockets.TcpClient();
                 var connectTask = client.ConnectAsync(ipAddress, 8080);
-                var timeoutTask = Task.Delay(3000); // 3 секунды таймаут
+                var timeoutTask = Task.Delay(3000);
 
                 var completedTask = await Task.WhenAny(connectTask, timeoutTask);
 
                 if (completedTask == timeoutTask)
                 {
-                    return false; // Таймаут
+                    return false;
                 }
 
-                await connectTask; // Проверяем исключения
+                await connectTask;
                 return client.Connected;
             }
             catch
@@ -184,7 +178,6 @@ namespace RemCtrl
         {
             base.OnAppearing();
 
-            // Сбрасываем состояние кнопки при возвращении на страницу
             connectButton.IsEnabled = true;
             connectButton.Text = "CONNECT";
         }

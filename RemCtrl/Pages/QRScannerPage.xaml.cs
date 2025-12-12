@@ -7,6 +7,7 @@ public partial class QRScannerPage : ContentPage
 {
     private CameraBarcodeReaderView cameraView;
     public event Action<string> OnQrCodeScanned;
+    private bool _isProcessing = false;
     private bool _isClosing = false;
     public QRScannerPage()
     {
@@ -33,41 +34,51 @@ public partial class QRScannerPage : ContentPage
         mainGrid.Children.Insert(0, cameraView);
     }
 
-    private void OnBarcodeDetected(object sender, BarcodeDetectionEventArgs e)
+    private async void OnBarcodeDetected(object sender, BarcodeDetectionEventArgs e)
     {
-        if (_isClosing) return;
+        // Если уже обрабатываем или закрываем - выходим
+        if (_isProcessing || _isClosing) return;
+
         if (e.Results?.Any() ?? false)
         {
             var firstResult = e.Results.First();
+            _isProcessing = true;
 
-            MainThread.BeginInvokeOnMainThread(() =>
+            try
             {
-                if (_isClosing) return;
+                // Останавливаем сканирование
+                if (cameraView != null)
+                {
+                    cameraView.IsDetecting = false;
+                    cameraView.BarcodesDetected -= OnBarcodeDetected;
+                }
 
                 var qrResult = firstResult.Value;
 
-                if (statusLabel != null)
+                // Обновляем UI в главном потоке
+                MainThread.BeginInvokeOnMainThread(() =>
                 {
-                    statusLabel.Text = $"Scanned: {qrResult}";
-                    statusLabel.IsVisible = true;
-                }
+                    if (statusLabel != null)
+                    {
+                        statusLabel.Text = $"Scanned: {qrResult}";
+                        statusLabel.IsVisible = true;
+                    }
+                });
 
-                if (cameraView != null)
-                    cameraView.IsDetecting = false;
+                // Ждем немного для стабильности UI
+                await Task.Delay(300);
 
+                // Вызываем событие (вызовется в MainPage)
                 OnQrCodeScanned?.Invoke(qrResult);
 
-                if (Application.Current != null && Application.Current.Dispatcher != null)
-                {
-                    Application.Current.Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(500), () =>
-                    {
-                        MainThread.BeginInvokeOnMainThread(async () =>
-                        {
-                            await Navigation.PopModalAsync();
-                        });
-                    });
-                }
-            });
+                // Закрываем страницу
+                await ClosePageAsync();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in OnBarcodeDetected: {ex.Message}");
+                await ClosePageAsync();
+            }
         }
     }
 
@@ -84,21 +95,23 @@ public partial class QRScannerPage : ContentPage
 
         try
         {
-          
             if (cameraView != null)
             {
                 cameraView.IsDetecting = false;
                 cameraView.BarcodesDetected -= OnBarcodeDetected;
             }
 
-            if (Navigation.ModalStack.Count > 0 && Navigation.ModalStack.Last() == this)
+            await MainThread.InvokeOnMainThreadAsync(async () =>
             {
-                await Navigation.PopModalAsync();
-            }
-            else
-            {                
-                Console.WriteLine("Page is already not in modal stack");
-            }
+                if (Navigation != null && Navigation.ModalStack.Count > 0)
+                {
+                    var topPage = Navigation.ModalStack.Last();
+                    if (topPage == this)
+                    {
+                        await Navigation.PopModalAsync();
+                    }
+                }
+            });
         }
         catch (Exception ex)
         {
@@ -120,7 +133,9 @@ public partial class QRScannerPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        if (cameraView != null)
+        _isClosing = false;
+        _isProcessing = false;
+        if (cameraView != null && !cameraView.IsDetecting)
         {
             cameraView.IsDetecting = true;
         }
